@@ -15,6 +15,11 @@ repo/
         MPortSettings.cs        平台能力开关、宽高比模式、UI 缩放
         MCanvasTuner.cs         运行时改写场景里的 CanvasScaler
         MLocalization.cs        Resources 版本地化后端（绕过 Addressables）
+        MBlit.cs                无 _MainTex 时的 Blit 兜底（配 Resources/Mobile/MBlit.shader）
+        MDebugAutoStart.cs      `-mautostart` 调试开关：自动进 InventoryScene 复现问题
+      Resources/Mobile/MBlit.shader   单 pass 拷贝 shader
+      Resources/window/windowuiatlas.png   补回被剥离的 WindowUIAtlas 贴图
+      Resources/items/characteratlas/arrow.png   补回 Items/characteratlas 的 arrow
       Editor/iOSBuilder.cs      CI 构建入口（PlayerSettings + BuildPipeline）
       link.xml                  IL2CPP 保留清单
     Packages/manifest.json      保持零 registry 包（第三方全走 Assets/Plugins）
@@ -117,6 +122,17 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 未签名 ipa 需要自签（Sideloadly / AltStore / TrollStore / 自己的开发者证书）。已签名 ipa 走 `xcrun devicectl` 或 Apple Configurator。
 
+## 闪退根因与修复（ipa-10）
+
+点「开始游戏」后闪退不是 iOS 特有，PC 上同样必崩。用本机 Unity 出 Windows Standalone 播放器 + `-mautostart` 自动进 `InventoryScene` 复现，日志 81850 行 / 14866 条 `NullReferenceException`。四个独立缺陷：
+
+1. **`RenderHandler.Awake()` 中断**（首因）。它用 `Dictionary.Add` 建 sprite 索引，而 `Resources.LoadAll<Sprite>("Window/background")` 里出现了两个同名 `background`（AssetRipper 把 `spriteMode: 2` 图集摊平成独立 `.asset`，同时贴图 `.meta` 被改回 `spriteMode: 1`，Unity 又自动生成一个），`ArgumentException: An item with the same key has already been added. Key: background` 直接抛出，`Awake` 在 `:291` 中断，30 个 sprite 字段全为 null。改为幂等覆盖 `dict[s.name] = s` + 空过滤，并加同目录兜底索引（同名时保留贴图面积更大的那个）。
+2. **44 个 window UI 切片贴图被剥离**。这些切片指向 `Assets/Texture2D/sactx-0-256x128-Uncompressed-WindowUIAtlas-41fdf8c5.png`，不在任何 `Resources/` 目录下，打包时被裁掉。复制为 `Assets/Resources/window/windowuiatlas.png` 并保留原 guid `844aef7e6a3f0dc48a1acd019d061f93`。
+3. **PostProcessing 的 8808 条 `invalid pass index`**。`InventoryScene` 里确实挂了 `PostProcessLayer` 与 `PostProcessVolume`（Bloom + Vignette），而 `Hidden_PostProcessing_*` shader 全是 AssetRipper 单 pass 占位，Bloom 按 pass 2/4 调用。两个组件的 `m_Enabled` 改成 0（保留资产与 guid）。
+4. **`Graphics.Blit` 单参材质 pass 无效**。`PaperSpriteEffects.cs:152` 与 `RunSummaryUI.cs:992` 走 `(Texture, RenderTexture)` 重载时没有 `_MainTex`，pass 数对不上。新增 `Mobile/BlitCopy` shader + `MobilePort.MBlit.Blit` 包一层，`Shader.Find` 失败时回落 `Resources.Load`。
+
+修完日志降到 57 行，`NullReferenceException` / `ArgumentException` / `was not found. Loading dummy sprite` / `Invalid pass number` 全部为 0。
+
 ## 已知限制
 
 - **`0Harmony.dll` 不能进 iOS 包**：它的 `MonoMod.Core.Interop.CoreCLR/V60/RelativeFixupPointer::FIXUP_POINTER_INDIRECTION` 是 `IntPtr` 常量字段，IL2CPP 生成元数据时报 `Cannot create a constant value for types of System.IntPtr`，与代码是否调用无关。已在 `Assets/Plugins/0Harmony.dll.meta` 里关掉 iPhone/tvOS 平台，并加 `Assets/Scripts/Mobile/HarmonyStub.cs`（`#if UNITY_IOS`，`namespace HarmonyLib` 空壳）兜住 `ModLoader` / `LoadedMod` / `ModScanner` 的编译引用。`link.xml` 里也不再保留 0Harmony。
@@ -126,7 +142,10 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 - **TMP Dynamic 图集**（`m_AtlasPopulationMode: 1` + `isReadable: 1` + `m_IsMultiAtlasTexturesEnabled: 1`）在 IL2CPP 下运行时扩字尚未真机验证。
 - **`Assets/Plugins/Assembly-CSharp-firstpass/`** 有 212 个文件缺 `.meta`（DOTween / EPOOutline / ES3Internal 源码），Unity 首次导入会自动生成。
 - **`ProjectSettings/ProjectSettings.asset` 的 `targetDevice` 被 2022.3 升级改成了 1（iPhoneOnly）**，但每次构建 `iOSBuilder.ApplyPlayerSettings` 都会重设成 `iPadOnly`，产物正确。
-- 剩余 25 个 `Hidden_PostProcessing_*` 占位 shader 零引用，不影响运行，但会让 IL2CPP 多编几个空变体。
+- 剩余 25 个 `Hidden_PostProcessing_*` 占位 shader 零引用（两个组件已禁用），不影响运行，但会让 IL2CPP 多编几个空变体。
+- **`Characters/` 与 `POICards` 两条 atlas 路径在原包里就不存在**：`Characters0*` sprite 在 `sharedassets0/1.assets` 与 `resources.assets` 里零命中；`POICards` 的 12 个名字（`asteroid`/`signal`/`small_ship`/`cargo_pod`/`debris_field`/`large_ship`/`fleet`/`hospital`/`merchant`/`medical_ship`/`repair_ship`/`drug_lab_ship`）同样零命中。原版 PC 走的是 `unknownSprite` 兜底，行为一致，未做补齐。
+- **突袭（Raid）场景的对话推进没有触摸路径**：`RaidScene.dialogueWindow` 只挂了 `DialogueHandler`（监听 `advance_dialogue` 热键），没有 `IPointerClickHandler`。普通对话（`DialogUIManager` / `DialoguePhoneUIManager`）有 `DialogBubbleClickAdvance` 可以点，突袭场景需要额外处理。临时绕法：三指轻点会注入 `Escape`，但推不动对话。
+- **工具箱 1..9 槽只能靠拖拽**：`ToolboxHelper.HandleHotkeys()` 只读 `toolbox_slot_N` 热键，没有触摸路径；槽位本身是 `GameSlotInventory`，可以把物品拖进去。
 
 ## 版本
 
@@ -134,4 +153,12 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 - bundle id `com.questinggoose.probablystolen`
 - 最低 iOS 12.0，仅 iPad（`iOSTargetDevice.iPadOnly`，`UIDeviceFamily = [2]`），横屏锁定
 - 原版 `bundleVersion` 0.46D → `CFBundleShortVersionString` 0.46.0
-- 首个可用产物：Release `ipa-9`，`ProbablyStolen-unsigned.ipa` 243,575,917 字节，sha256 `e16fcb3584d0c21d6aa0cd5deb2eea84005bb08ec036e1dc7703ba31cf654799`
+
+### 产物
+
+| Release | 说明 | 大小 | sha256 |
+| --- | --- | --- | --- |
+| `ipa-10` | **当前版本**：修复进游戏闪退 + 纯触屏手势 | 243,566,101 | `c51ee5975075832957b335b37b116f90bc869938f5f1130830374832222caad4` |
+| `ipa-9` | 首个可启动版本（进游戏闪退） | 243,575,917 | `e16fcb3584d0c21d6aa0cd5deb2eea84005bb08ec036e1dc7703ba31cf654799` |
+
+`ipa-10` 解包校验：`UIDeviceFamily = [2]`、`MinimumOSVersion = 12.0`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`、`ProbablyStolen` / `UnityFramework` 均为 `Mach-O 64-bit arm64`；`global-metadata.dat` 里 `MGestureDriver` 4 次、`MBlit` 7 次、`MVirtualKeys` / `MKeyButton` 0 次。
