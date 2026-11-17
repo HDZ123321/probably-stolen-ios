@@ -28,8 +28,6 @@ public static class MPortSettings
 
 	public const string QUALITY_PREF_KEY = "m_quality_chosen";
 
-	public const string VIRTUAL_KEYS_PREF_KEY = "m_virtual_keys";
-
 	/// <summary>Design height the world cameras were tuned against.</summary>
 	public const float DESIGN_WIDTH = 1920f;
 
@@ -38,8 +36,6 @@ public static class MPortSettings
 	private static bool loaded;
 
 	private static AspectMode aspectMode;
-
-	private static bool virtualKeysVisible = true;
 
 	/// <summary>True when this build should behave like the tablet build.</summary>
 	public static bool IsTouchPlatform
@@ -69,22 +65,6 @@ public static class MPortSettings
 		}
 	}
 
-	public static bool VirtualKeysVisible
-	{
-		get
-		{
-			EnsureLoaded();
-			return virtualKeysVisible;
-		}
-		set
-		{
-			EnsureLoaded();
-			virtualKeysVisible = value;
-			PlayerPrefs.SetInt(VIRTUAL_KEYS_PREF_KEY, value ? 1 : 0);
-			PlayerPrefs.Save();
-		}
-	}
-
 	private static void EnsureLoaded()
 	{
 		if (loaded)
@@ -94,7 +74,6 @@ public static class MPortSettings
 		loaded = true;
 		int num = IsTouchPlatform ? 1 : 0;
 		aspectMode = (AspectMode)Mathf.Clamp(PlayerPrefs.GetInt(ASPECT_PREF_KEY, num), 0, 1);
-		virtualKeysVisible = PlayerPrefs.GetInt(VIRTUAL_KEYS_PREF_KEY, 1) != 0;
 	}
 
 	public static void SetAspectMode(AspectMode mode)

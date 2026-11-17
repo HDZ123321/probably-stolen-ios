@@ -131,7 +131,7 @@ public static class iOSBuilder
         PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPadOnly;
         PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
 
-        // 手柄/键鼠都不需要，触屏由 MInput + MVirtualKeys 接管
+        // 手柄/键鼠都不需要，触屏由 MInput + MGestureDriver 接管（纯手势，无屏幕按钮）
         PlayerSettings.iOS.hideHomeButton = true;
         PlayerSettings.iOS.exitOnSuspend = false;
 

@@ -149,7 +149,7 @@ public static class PaperSpriteEffects
 		RenderTexture active = RenderTexture.active;
 		try
 		{
-			Graphics.Blit(texture, temporary);
+			MobilePort.MBlit.Blit(texture, temporary);
 			RenderTexture.active = temporary;
 			Texture2D texture2D = new Texture2D(w, h, TextureFormat.RGBA32, mipChain: false);
 			texture2D.ReadPixels(new Rect(num, num2, w, h), 0, 0);

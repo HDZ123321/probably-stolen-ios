@@ -1,13 +1,24 @@
 using UnityEngine;
 
 /// <summary>
-/// Turns iPad touch gestures into the mouse events Unity cannot emulate by itself.
+/// Turns iPad touch gestures into the mouse and keyboard events Unity cannot
+/// emulate by itself.
 ///
 /// Unity already maps a single touch onto the mouse cursor and the left button, so
-/// that part needs no code. This driver adds the rest of what the PC build expects:
-///   - two-finger tap   -> right button press + release (secondary_click)
-///   - two-finger drag  -> scroll wheel delta (mouseScrollDelta)
-///   - three-finger tap -> Escape (menu_back)
+/// dragging an item around needs no code. This driver adds the rest of what the PC
+/// build expects:
+///
+///   idle
+///     two-finger tap   -> right button press + release (secondary_click)
+///     two-finger drag  -> scroll wheel delta (mouseScrollDelta)
+///     three-finger tap -> Escape (menu_back)
+///
+///   while an item is being dragged (left button held)
+///     two-finger tap        -> flip_item
+///     three-finger tap      -> reset_orientation
+///     two-finger drag left  -> rotate_ccw, one step per ROTATE_STEP pixels
+///     two-finger drag right -> rotate_cw,  one step per ROTATE_STEP pixels
+///     two-finger drag up/down -> scroll wheel delta (drag count)
 ///
 /// Everything runs in LateUpdate so every one-frame edge lives exactly one frame:
 /// the edges raised during frame N are still readable by gameplay Update() in frame
@@ -22,6 +33,9 @@ public class MGestureDriver : MonoBehaviour
 
 	private const float SCROLL_SCALE = 0.06f;
 
+	/// <summary>Horizontal two-finger travel per rotation step while dragging.</summary>
+	private const float ROTATE_STEP = 55f;
+
 	private static MGestureDriver instance;
 
 	private bool twoFingerActive;
@@ -31,6 +45,8 @@ public class MGestureDriver : MonoBehaviour
 	private Vector2 twoFingerLastCentroid;
 
 	private float twoFingerTotalScroll;
+
+	private float rotateAccumulator;
 
 	private bool threeFingerActive;
 
@@ -79,6 +95,18 @@ public class MGestureDriver : MonoBehaviour
 		}
 	}
 
+	/// <summary>
+	/// True while the player is holding an item: Unity reports the first touch as the
+	/// left mouse button, so this also covers the touch case.
+	/// </summary>
+	private static bool ItemHeld
+	{
+		get
+		{
+			return MInput.GetMouseButton(0);
+		}
+	}
+
 	private void OnApplicationPause(bool paused)
 	{
 		if (paused)
@@ -106,15 +134,43 @@ public class MGestureDriver : MonoBehaviour
 			twoFingerStartTime = Time.unscaledTime;
 			twoFingerLastCentroid = vector;
 			twoFingerTotalScroll = 0f;
+			rotateAccumulator = 0f;
 			return;
 		}
 		Vector2 vector2 = vector - twoFingerLastCentroid;
 		twoFingerLastCentroid = vector;
 		float num = vector2.y + vector2.x;
 		twoFingerTotalScroll += Mathf.Abs(num);
-		if (twoFingerTotalScroll > TAP_MAX_MOVEMENT)
+		if (twoFingerTotalScroll <= TAP_MAX_MOVEMENT)
 		{
-			MInput.AddGestureScroll(new Vector2(0f, num * SCROLL_SCALE));
+			return;
+		}
+		if (ItemHeld)
+		{
+			HandleDragRotate(vector2.x);
+			MInput.AddGestureScroll(new Vector2(0f, vector2.y * SCROLL_SCALE));
+			return;
+		}
+		MInput.AddGestureScroll(new Vector2(0f, num * SCROLL_SCALE));
+	}
+
+	/// <summary>
+	/// While an item is held, horizontal two-finger travel rotates it one quarter turn
+	/// per <see cref="ROTATE_STEP"/> pixels.  Rotating on a scroll delta instead would
+	/// also change the drag count, which is what the player does not want mid-rotation.
+	/// </summary>
+	private void HandleDragRotate(float horizontalDelta)
+	{
+		rotateAccumulator += horizontalDelta;
+		while (rotateAccumulator >= ROTATE_STEP)
+		{
+			rotateAccumulator -= ROTATE_STEP;
+			MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.ROTATE_CW));
+		}
+		while (rotateAccumulator <= -ROTATE_STEP)
+		{
+			rotateAccumulator += ROTATE_STEP;
+			MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.ROTATE_CCW));
 		}
 	}
 
@@ -133,7 +189,7 @@ public class MGestureDriver : MonoBehaviour
 		if (!threeFingerFired && Time.unscaledTime - threeFingerStartTime <= TAP_MAX_DURATION)
 		{
 			threeFingerFired = true;
-			MInput.TapVirtual(KeyCode.Escape);
+			MInput.TapVirtual(ItemHeld ? KeyBindHelper.Get(KeyBindHelper.RESET_ORIENTATION) : KeyCode.Escape);
 		}
 	}
 
@@ -145,10 +201,18 @@ public class MGestureDriver : MonoBehaviour
 			bool flag2 = twoFingerTotalScroll <= TAP_MAX_MOVEMENT;
 			if (flag && flag2)
 			{
-				MInput.SetRightButton(held: false, down: true, up: true);
+				if (ItemHeld)
+				{
+					MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.FLIP_ITEM));
+				}
+				else
+				{
+					MInput.SetRightButton(held: false, down: true, up: true);
+				}
 			}
 			twoFingerActive = false;
 			twoFingerTotalScroll = 0f;
+			rotateAccumulator = 0f;
 		}
 		threeFingerActive = false;
 		threeFingerFired = false;

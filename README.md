@@ -10,9 +10,7 @@ repo/
     Assets/
       Scripts/Mobile/           iPad 适配层（新增）
         MInput.cs               输入门面：触摸 → 鼠标/键盘语义
-        MGestureDriver.cs       双指滚动 / 双指轻点右键 / 三指轻点 Esc
-        MVirtualKeys.cs         屏幕虚拟按键面板
-        MKeyButton.cs           单个虚拟按键
+        MGestureDriver.cs       手势层：双指滚动/轻点、三指轻点、拖拽中旋转
         MDisplay.cs             画质档、帧率、SafeArea
         MPortSettings.cs        平台能力开关、宽高比模式、UI 缩放
         MCanvasTuner.cs         运行时改写场景里的 CanvasScaler
@@ -30,9 +28,10 @@ repo/
 PC 版 43 个文件里有 213 处 `Input.*`（`mousePosition` 82、`GetKeyDown` 67、`GetKey` 29、`GetMouseButtonDown` 25 …），零 `UNITY_IOS` 条件编译。改成 `MInput` 门面：
 
 - iOS 上 Unity 已把单指触摸映射成鼠标光标 + 左键，所以 `mousePosition` / `GetMouseButton(0)` 直接转发 `UnityEngine.Input`。
-- 触摸表达不了的三样由手势层补：**双指拖动 = 滚轮**、**双指轻点 = 右键**、**三指轻点 = Esc**。
-- 键盘绑定（`KeyBindHelper` 18 个 + `toolbox_slot_1..9`）由 `MVirtualKeys` 映射成屏幕按钮，走 `MInput.PressVirtual` / `ReleaseVirtual`。按钮按当前绑定实时解析，改键后立刻跟随。
-- 虚拟键面板可收起（左上角 ⌧），左上角按钮挂在 SafeArea 上、不随面板隐藏，否则收起来就点不回来。
+- 触摸表达不了的由手势层补（**纯触屏，屏幕上没有任何按钮**）：
+  - 空手：**双指拖动 = 滚轮**、**双指轻点 = 右键**、**三指轻点 = Esc**
+  - 拖拽物品时：**双指左右滑 = 旋转**（每 55px 一格）、**双指轻点 = 翻转**、**三指轻点 = 复位朝向**
+- `MInput` 仍保留 `PressVirtual` / `ReleaseVirtual` / `TapVirtual`，手势层用它们注入 `KeyCode`，绑定改动后手势自动跟随。
 
 ### 显示
 - PC 版 `LetterboxManager.ComputeGameArea` 硬编码 16:9，iPad 的 4:3 / 1.43:1 会被塞进中带。改为 `MPortSettings.ComputeGameArea`：**Fill**（铺满，默认）或 **Letterbox 16:9**（保留原观感），设置菜单可切。

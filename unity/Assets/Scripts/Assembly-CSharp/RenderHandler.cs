@@ -141,6 +141,8 @@ public class RenderHandler : MonoBehaviour
 
 	private static readonly Dictionary<string, Dictionary<string, Sprite>> atlasCache = new Dictionary<string, Dictionary<string, Sprite>>();
 
+	private static readonly Dictionary<string, Dictionary<string, Sprite>> folderCache = new Dictionary<string, Dictionary<string, Sprite>>();
+
 	[NonSerialized]
 	public Sprite fill;
 
@@ -287,7 +289,10 @@ public class RenderHandler : MonoBehaviour
 		Dictionary<string, Sprite> backgroundDict = new Dictionary<string, Sprite>();
 		Array.ForEach(array, (Sprite s) =>
 		{
-			backgroundDict.Add(s.name, s);
+			if (s != null)
+			{
+				backgroundDict[s.name] = s;
+			}
 		});
 		redSquare = backgroundDict.GetValueOrDefault("grid_red");
 		greenSquare = backgroundDict.GetValueOrDefault("grid_green");
@@ -311,7 +316,10 @@ public class RenderHandler : MonoBehaviour
 		Dictionary<string, Sprite> borderDict = new Dictionary<string, Sprite>();
 		Array.ForEach(array2, (Sprite s) =>
 		{
-			borderDict.Add(s.name, s);
+			if (s != null)
+			{
+				borderDict[s.name] = s;
+			}
 		});
 		inside = borderDict.GetValueOrDefault("inside");
 		outside = borderDict.GetValueOrDefault("outside");
@@ -328,6 +336,57 @@ public class RenderHandler : MonoBehaviour
 		borderOutsideTopRoundedCrop = LoadFromAtlas("Window/elements_outer", "border_outside_top_rounded_crop");
 	}
 
+	private static string ParentFolderOf(string path)
+	{
+		if (string.IsNullOrEmpty(path))
+		{
+			return null;
+		}
+		int num = path.LastIndexOf('/');
+		if (num <= 0)
+		{
+			return null;
+		}
+		return path.Substring(0, num);
+	}
+
+	private static long TextureAreaOf(Sprite sprite)
+	{
+		if ((object)sprite == null || (object)sprite.texture == null)
+		{
+			return 0L;
+		}
+		return (long)sprite.texture.width * (long)sprite.texture.height;
+	}
+
+	private static Dictionary<string, Sprite> LoadFolderIndex(string folder)
+	{
+		if (string.IsNullOrEmpty(folder))
+		{
+			return null;
+		}
+		if (folderCache.TryGetValue(folder, out var value))
+		{
+			return value;
+		}
+		Sprite[] array = Resources.LoadAll<Sprite>(folder);
+		value = new Dictionary<string, Sprite>(array.Length);
+		foreach (Sprite sprite in array)
+		{
+			if ((object)sprite == null)
+			{
+				continue;
+			}
+			if (value.TryGetValue(sprite.name, out var value2) && TextureAreaOf(value2) >= TextureAreaOf(sprite))
+			{
+				continue;
+			}
+			value[sprite.name] = sprite;
+		}
+		folderCache[folder] = value;
+		return value;
+	}
+
 	private static Sprite LoadFromAtlasRaw(string atlasPath, string name)
 	{
 		if (name == null || atlasPath == null)
@@ -337,23 +396,31 @@ public class RenderHandler : MonoBehaviour
 		if (!atlasCache.TryGetValue(atlasPath, out var value))
 		{
 			Sprite[] array = Resources.LoadAll<Sprite>(atlasPath);
-			if (array.Length < 1)
-			{
-				return null;
-			}
 			value = new Dictionary<string, Sprite>(array.Length);
-			Sprite[] array2 = array;
-			foreach (Sprite sprite in array2)
+			foreach (Sprite sprite in array)
 			{
+				if ((object)sprite == null)
+				{
+					continue;
+				}
+				if (value.TryGetValue(sprite.name, out var value3) && TextureAreaOf(value3) >= TextureAreaOf(sprite))
+				{
+					continue;
+				}
 				value[sprite.name] = sprite;
 			}
 			atlasCache[atlasPath] = value;
 		}
-		if (!value.TryGetValue(name, out var value2))
+		if (value.TryGetValue(name, out var value2))
 		{
-			return null;
+			return value2;
 		}
-		return value2;
+		Dictionary<string, Sprite> dictionary = LoadFolderIndex(ParentFolderOf(atlasPath));
+		if (dictionary != null && dictionary.TryGetValue(name, out var value4))
+		{
+			return value4;
+		}
+		return null;
 	}
 
 	public static Sprite LoadFromAtlas(string atlasPath, string name)

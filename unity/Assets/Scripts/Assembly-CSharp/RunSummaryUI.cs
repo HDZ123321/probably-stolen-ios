@@ -989,7 +989,7 @@ public static class RunSummaryUI
 		Color32[] pixels;
 		try
 		{
-			Graphics.Blit(texture, temporary);
+			MobilePort.MBlit.Blit(texture, temporary);
 			RenderTexture.active = temporary;
 			Texture2D texture2D = new Texture2D(w, num3, TextureFormat.RGBA32, mipChain: false);
 			texture2D.ReadPixels(new Rect(num, num2, w, num3), 0, 0);
