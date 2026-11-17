@@ -1,6 +1,6 @@
 # Probably Stolen — iPad (iOS) 移植
 
-把 Steam 版《Probably Stolen》(Unity 2021.3.45f2 / Mono) 移植到 iOS，针对 iPad 横屏 + 触屏重做输入与显示层。mod 系统在 iOS 上禁用。
+把 Steam 版《Probably Stolen》(Unity 2021.3.45f2 / Mono，本地升级到 2022.3.35f1c1) 移植到 iOS，针对 iPad 横屏 + 触屏重做输入与显示层。mod 系统在 iOS 上禁用。
 
 ## 目录
 
@@ -79,7 +79,9 @@ AssetRipper 导出的 66 个 shader 全是 `//DummyShaderTextExporter` 占位（
 
 ## 构建
 
-### 本地（需要 Unity 2021.3.45f2 + macOS 导出 iOS 模块）
+工程已被 Unity 2022.3.35f1c1 打开并升级过（`ProjectSettings/ProjectVersion.txt` 记的就是它）。2021.3.45f2 的原始状态在 git 历史 `a6f1bf3`。
+
+### 本地（Unity 2022.3.35f1c1 + iOS 模块）
 
 ```bash
 # 只应用 PlayerSettings，不构建
@@ -92,25 +94,25 @@ Unity -quit -batchmode -nographics -projectPath repo/unity \
       -PS_OUTPUT "$(pwd)/build/ios"
 ```
 
+`iOSBuilder` 认环境变量，也认 `-KEY=value` / `-KEY value` 命令行参数：`PS_OUTPUT`、`PS_BUNDLE_ID`、`PS_VERSION`、`PS_BUILD_NUMBER`、`PS_TEAM_ID`、`PS_DEVELOPMENT`、`PS_SYMBOLS`。
+
 ### GitHub Actions
 
-推 `main` 或手动触发 `Build iOS`。三段：
+Windows 上没有 `xcodebuild`，所以流水线拆成两段：Unity 侧在本地跑（本机 `Unity_lic.ulf` 绑了网卡 MAC，runner 上激活不了），Xcode 侧交给 macOS runner。
 
-1. **build-xcode** — `game-ci/unity-builder@v4`，macOS runner，产出 Xcode 工程 artifact。
-2. **export-ipa** — `xcodebuild archive` + `CODE_SIGNING_ALLOWED=NO`，打包未签名 `.ipa`，附 sha256 与 dSYM。
-3. **sign-ipa** — 手动触发且配了证书 secret 才跑，签完出可侧载 ipa。
+**`ipa-from-xcode.yml`（实际出包用的）**
 
-需要的 secrets：
+1. 本地 `iOSBuilder.Build` 出 `build/ios`，打成 `ios-xcode.tar.gz`（约 458MB）挂到 Release `xcode-2022.3.35f1`。
+2. `workflow_dispatch` 触发：runner 从该 Release 拉 tar.gz → 解压 → `xcodebuild archive`（`CODE_SIGNING_ALLOWED=NO`）→ 打包 `Payload/` 成未签名 `.ipa` → 建 Release `ipa-<run_number>` 挂上去。
 
-| secret | 用途 |
-| --- | --- |
-| `UNITY_LICENSE` | Unity 授权文件内容（个人版可用 `UNITY_EMAIL` + `UNITY_PASSWORD` 替代） |
-| `UNITY_EMAIL` / `UNITY_PASSWORD` | 或走账号登录激活 |
-| `UNITY_SERIAL` | Plus/Pro 序列号（可选） |
-| `BUILD_CERTIFICATE_BASE64` | p12 证书（可选，签名用） |
-| `P12_PASSWORD` | 证书密码 |
-| `PROVISIONING_PROFILE_BASE64` | `.mobileprovision` |
-| `TEAM_ID` | Apple Developer Team ID |
+```bash
+gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref main \
+   -f release_tag=xcode-2022.3.35f1 -f asset_name=ios-xcode.tar.gz -f configuration=Release
+```
+
+换工程时：本机重跑 `iOSBuilder.Build`，重打 tar.gz，`gh release upload xcode-2022.3.35f1 ios-xcode.tar.gz --clobber`，再触发一次。
+
+**`ios-build.yml`（保留但需 Unity 授权）**：`game-ci/unity-builder@v4` 直接从源码出 Xcode 工程，需要 `UNITY_LICENSE`（个人版可用 `UNITY_EMAIL` + `UNITY_PASSWORD`）。`sign-ipa` job 需 `BUILD_CERTIFICATE_BASE64` / `P12_PASSWORD` / `PROVISIONING_PROFILE_BASE64` / `TEAM_ID` 才跑。
 
 ### 安装到 iPad
 
@@ -118,15 +120,19 @@ Unity -quit -batchmode -nographics -projectPath repo/unity \
 
 ## 已知限制
 
-- **IL2CPP 与 `0Harmony.dll`**：已加 `link.xml` 保留，但 IL2CPP 编译期仍要解析 `HarmonyLib` 类型。若构建报错，把 `Assets/Plugins/0Harmony.dll` 移出并给 `ModLoader.cs` 的 Harmony 相关方法加 `#if !UNITY_IOS`（TODO：首次真机构建验证）。
+- **`0Harmony.dll` 不能进 iOS 包**：它的 `MonoMod.Core.Interop.CoreCLR/V60/RelativeFixupPointer::FIXUP_POINTER_INDIRECTION` 是 `IntPtr` 常量字段，IL2CPP 生成元数据时报 `Cannot create a constant value for types of System.IntPtr`，与代码是否调用无关。已在 `Assets/Plugins/0Harmony.dll.meta` 里关掉 iPhone/tvOS 平台，并加 `Assets/Scripts/Mobile/HarmonyStub.cs`（`#if UNITY_IOS`，`namespace HarmonyLib` 空壳）兜住 `ModLoader` / `LoadedMod` / `ModScanner` 的编译引用。`link.xml` 里也不再保留 0Harmony。
+- **`UnityEngine.UI.dll` 已改写**：游戏自带的是 2021.3 版 uGUI，其 `EventSystem.CreateUIToolkitPanelGameObject` 用 `ldtoken` 引用 `PanelEventHandler`/`PanelRaycaster`，而 2022.3 引擎里 `NavigationTabEvent` 不再继承 `EventBase`，IL2CPP 生成的 struct 没有基类，`UnityEngine.UI__3.cpp` 编译失败。游戏零使用 UIToolkit（唯一的 `CombatEndedUIController` 无任何引用），所以从 dll 里摘掉了 `PanelEventHandler`、`PanelRaycaster` 及其嵌套类型，并把那个方法改成裸 `ret`。工具在 `port/stripui/`，原件备份在 `port/backup/`。
+- **`Assets/Plugins/Unity.Burst.Cecil{,.Mdb,.Pdb,.Rocks}.dll` 已删除**：与 `DseCecil.dll` 的 `Mono.Collections.Generic.Collection<T>` 冲突（CS0433），且全工程无 `Unity.Burst` 引用。
 - **`Assets/Plugins/*.dll.meta`** 已把 Editor 平台打开（`enabled: 1`），否则 Unity Editor 里全库 CS0246。若 Unity 报重复定义（与内置包冲突），跑 `port/revert_plugin_metas.py` 翻回去。
 - **TMP Dynamic 图集**（`m_AtlasPopulationMode: 1` + `isReadable: 1` + `m_IsMultiAtlasTexturesEnabled: 1`）在 IL2CPP 下运行时扩字尚未真机验证。
 - **`Assets/Plugins/Assembly-CSharp-firstpass/`** 有 212 个文件缺 `.meta`（DOTween / EPOOutline / ES3Internal 源码），Unity 首次导入会自动生成。
+- **`ProjectSettings/ProjectSettings.asset` 的 `targetDevice` 被 2022.3 升级改成了 1（iPhoneOnly）**，但每次构建 `iOSBuilder.ApplyPlayerSettings` 都会重设成 `iPadOnly`，产物正确。
 - 剩余 25 个 `Hidden_PostProcessing_*` 占位 shader 零引用，不影响运行，但会让 IL2CPP 多编几个空变体。
 
 ## 版本
 
-- Unity 2021.3.45f2
+- Unity 2022.3.35f1c1（原包 2021.3.45f2，本地打开时升级）
 - bundle id `com.questinggoose.probablystolen`
-- 最低 iOS 12.0，仅 iPad（`iOSTargetDevice.iPadOnly`），横屏锁定
-- 原版 `bundleVersion` 0.46D
+- 最低 iOS 12.0，仅 iPad（`iOSTargetDevice.iPadOnly`，`UIDeviceFamily = [2]`），横屏锁定
+- 原版 `bundleVersion` 0.46D → `CFBundleShortVersionString` 0.46.0
+- 首个可用产物：Release `ipa-9`，`ProbablyStolen-unsigned.ipa` 243,575,917 字节，sha256 `e16fcb3584d0c21d6aa0cd5deb2eea84005bb08ec036e1dc7703ba31cf654799`
