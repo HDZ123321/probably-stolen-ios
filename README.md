@@ -16,10 +16,14 @@ repo/
         MCanvasTuner.cs         运行时改写场景里的 CanvasScaler
         MLocalization.cs        Resources 版本地化后端（绕过 Addressables）
         MBlit.cs                无 _MainTex 时的 Blit 兜底（配 Resources/Mobile/MBlit.shader）
+        MWindowAtlas.cs         用原版图集页重建 110 个 Window/ 精灵并回填 RenderHandler
+        MWindowSpriteTable.cs   生成的真值表：Window 精灵的 atlas/rect/border/pivot/ppu
         MDebugAutoStart.cs      `-mautostart` 调试开关：自动进 InventoryScene 复现问题
+        MDebugUIProbe.cs        `-mprobeui` / `-mdumpui` / `-mopenwanted` UI 取证开关
       Resources/Mobile/MBlit.shader   单 pass 拷贝 shader
-      Resources/window/windowuiatlas.png   补回被剥离的 WindowUIAtlas 贴图
-      Resources/items/characteratlas/arrow.png   补回 Items/characteratlas 的 arrow
+      Resources/PaperUI/PaperAssetCatalog.asset   重建的纸页精灵目录（23 条 entries）
+      Resources/Window/windowuiatlas.png   补回被剥离的 WindowUIAtlas 贴图
+      Resources/Items/characteratlas/arrow.png   补回 Items/characteratlas 的 arrow
       Editor/iOSBuilder.cs      CI 构建入口（PlayerSettings + BuildPipeline）
       link.xml                  IL2CPP 保留清单
     Packages/manifest.json      保持零 registry 包（第三方全走 Assets/Plugins）
@@ -34,7 +38,7 @@ PC 版 43 个文件里有 213 处 `Input.*`（`mousePosition` 82、`GetKeyDown` 
 
 - iOS 上 Unity 已把单指触摸映射成鼠标光标 + 左键，所以 `mousePosition` / `GetMouseButton(0)` 直接转发 `UnityEngine.Input`。
 - 触摸表达不了的由手势层补（**纯触屏，屏幕上没有任何按钮**）：
-  - 空手：**双指拖动 = 滚轮**、**双指轻点 = 右键**、**三指轻点 = Esc**
+  - 空手：**单指双击 = 开关教程提示**、**双指拖动 = 滚轮**、**双指轻点 = 右键**、**三指轻点 = Esc**
   - 拖拽物品时：**双指左右滑 = 旋转**（每 55px 一格）、**双指轻点 = 翻转**、**三指轻点 = 复位朝向**
 - `MInput` 仍保留 `PressVirtual` / `ReleaseVirtual` / `TapVirtual`，手势层用它们注入 `KeyCode`，绑定改动后手势自动跟随。
 
@@ -122,6 +126,24 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 未签名 ipa 需要自签（Sideloadly / AltStore / TrollStore / 自己的开发者证书）。已签名 ipa 走 `xcrun devicectl` 或 Apple Configurator。
 
+## 空白根因与修复（ipa-12）
+
+真机进游戏后「整片空白」不是渲染崩溃（设备日志只有 24 行无害 warning，零 Error），是三条独立缺陷叠加：
+
+1. **`PaperAssetCatalog` 资产从未导出**。`PaperAssets.Catalog` 走 `Resources.Load<PaperAssetCatalog>("PaperUI/PaperAssetCatalog")`，而原包与 AssetRipper 导出里都没有这个 ScriptableObject（`PaperAssetCatalog.cs` 的 meta guid `4629f4502344f2d4fa7dd78f54f081d8` 在工程里零引用，UnityPy 扫原包全部 `.assets` 也是 0 命中）。`Catalog == null` 时 `PaperAssets.Resolve(key)` 恒返回 null，`PaperUI.Build()` 的 `component.sprite = null` → 纸页只画 `new Color(0.9f, 0.85f, 0.75f, 1f)` 纯米色，chrome 按钮与插图全部不可见。`ResolveSizes` 也退化成 314×402 / 628×804（恰好与 `blank.json` 的 628×804 一致，所以尺寸看着正常、只是没内容）。→ `port/gen_paper_catalog.py` 读 `Assets/Sprite/*.asset` 的 rect 与 guid，重建 23 条 entries（17 张纸底 + 5 个按钮 + `guide_logo`）写到 `Assets/Resources/PaperUI/PaperAssetCatalog.asset`。
+
+2. **`Window/*.asset` 的 `m_Rect` 是 AssetRipper 摊平 `SpriteAtlas` 后的新坐标**。原版这 44 个边框/网格/按钮 sprite 的 `m_RD.texture` 指向 `pathid 0`（由 `WindowUIAtlas` 提供），AssetRipper 把它们摊平到 `sactx-0-256x128-Uncompressed-WindowUIAtlas-41fdf8c5.png` 并按新布局重算了 rect（`inside` 变 `[116,20]`、`outside` 变 `[56,100]`），与原版 rect 完全不对应 —— 采到的是透明或错色像素，所以纸窗边框整层消失、`RenderHandler.inside`/`outside` 为 null 时 `Image` 退化成白方块。原版 atlas 的映射表不可恢复（`m_RenderDataMap` 按上标配对能取到 44 条 `textureRect`，但在 sactx 图集上采出来既非纸窗红褐也非纸纹），只能「原版 rect + 原版 atlas PNG」重造。→ `port/gen_window_table2.py` 产出 `MWindowSpriteTable.cs`（109 行真值表：name / atlas / rect / border / pivot / ppu），`MWindowAtlas.cs` 在 `RenderHandler.Awake()` 末尾用 `Resources.Load<Texture2D>` + `Sprite.Create` 重建 110 个精灵并回填 32 个字段。同时给 `RenderHandler.LoadFromAtlasRaw` 加了 `Window/` 前缀前置查表，后续所有 `LoadFromAtlas("Window/...")` 都命中重建版。
+
+   哪张 PNG 承载哪个 sprite：`background_0.png`（128×94）承载纸窗边框 `inside`/`outside`/`outside_top*`/`outside_bottom*`/`outside_left`/`outside_right` 与全部 `grid_*`/色块；`elements_inner_0.png`（512×512）承载按钮与播放控件；`elements_outer_0.png`（512×512）承载圆角顶边、关闭叉、滚动条、`text_background_in`；`background_fill` 的正确来源是 `elements_outer_0.png` 的 `[96,448,16,16]`（棕褐 `(178,107,78,255)`），不是那两个红褐色同名变体。
+
+3. **`Resources` 目录名小写、代码字面量全大写**。`Assets/Resources` 下是 `items`/`window`/`paperui`，而代码里 `"Items/` 1008 处、`"Window/` 65 处、`"PaperUI/` 5 处。Windows 文件系统大小写不敏感所以 PC 上跑得通，iOS 上全部失败。→ 目录改名为 `Items`/`Window`/`PaperUI`（`paperui/starters` → `PaperUI/Starters`），比改 1000+ 处代码安全。
+
+修完探针（Windows Standalone + `-mdumpui -mopenwanted`）实测：`[MWindowAtlas] installed 110 retail sprites from 5 pages`；`SPR fill=background_fill_paper rect=(96,448,16,16) tex=elements_outer_0`、`outside`/`inside` 指向 `background_0`；`No sprite found for key` 计数 0；`_WantedPanel` 打开后 `wanted.png`（666×930 米色纸页）与 3×3 顾客卡片、价格标签全部正常。
+
+## 提示开关（ipa-12）
+
+`StoreUIManager.ToggleControlHintOverlay()` 本身是幂等开关，问题在触摸侧没有入口（只绑 `control_hints` 热键，默认 `O`）。`ipa-12` 起 `MGestureDriver` 增加**单指双击 = `control_hints`**：`HandleSingleFinger()` 在 `touchCount == 1` 且 `TouchPhase.Began` 时读 `touch.tapCount >= 2`，注入 `MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.CONTROL_HINTS))`。探针实测两次注入后 `overlay activeSelf` 由 `True → False → True`，链路通。
+
 ## 闪退根因与修复（ipa-10）
 
 点「开始游戏」后闪退不是 iOS 特有，PC 上同样必崩。用本机 Unity 出 Windows Standalone 播放器 + `-mautostart` 自动进 `InventoryScene` 复现，日志 81850 行 / 14866 条 `NullReferenceException`。四个独立缺陷：
@@ -158,8 +180,9 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 | Release | 说明 | 大小 | sha256 |
 | --- | --- | --- | --- |
-| `ipa-11` | **当前版本**：突袭对话可点按推进 | 243,575,059 | `f82bb55ebfa75960af95f0077ccb0ac87cacf4b7d0d8e15cc080a8e4c5b84cec` |
+| `ipa-12` | **当前版本**：修复进游戏全空白（纸窗/纸页/资源大小写）+ 双击开关提示 | 243,595,657 | `c8843c455a18e7a31c2f8ec87a4dc345d18da953e7fcc974ab995ee3990ec509` |
+| `ipa-11` | 突袭对话可点按推进 | 243,575,059 | `f82bb55ebfa75960af95f0077ccb0ac87cacf4b7d0d8e15cc080a8e4c5b84cec` |
 | `ipa-10` | 修复进游戏闪退 + 纯触屏手势 | 243,566,101 | `c51ee5975075832957b335b37b116f90bc869938f5f1130830374832222caad4` |
 | `ipa-9` | 首个可启动版本（进游戏闪退） | 243,575,917 | `e16fcb3584d0c21d6aa0cd5deb2eea84005bb08ec036e1dc7703ba31cf654799` |
 
-`ipa-11` 解包校验：`UIDeviceFamily = [2]`、`MinimumOSVersion = 12.0`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`、`ProbablyStolen` / `UnityFramework` 均为 `Mach-O 64-bit arm64`；`global-metadata.dat` 里 `MDialogueTapAdvance` 3 次、`MGestureDriver` 4 次、`MBlit` 7 次、`MVirtualKeys` / `MKeyButton` 0 次。
+`ipa-12` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`global-metadata.dat` 里 `MWindowAtlas` 4 次、`MWindowSpriteTable` 4 次、`MDialogueTapAdvance` 3 次、`PaperAssetCatalog` 9 次、`MGestureDriver` 4 次、`MBlit` 7 次、`MVirtualKeys` / `MKeyButton` 0 次；`Data/resources.assets` 里 `PaperAssetCatalog` 命中 1。
