@@ -1,11 +1,10 @@
 name: Build iOS
 
+# 这条流水线需要在 runner 上激活 Unity，而本机 Unity 许可绑定了本机网卡 MAC，
+# 无法在 GitHub runner 上激活。默认只在手动触发时运行（需先配置
+# UNITY_LICENSE / UNITY_EMAIL / UNITY_PASSWORD 或 UNITY_SERIAL secret）。
+# 日常出 ipa 走 ipa-from-xcode.yml（不跑 Unity，只跑 xcodebuild）。
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
       development:
@@ -23,7 +22,7 @@ concurrency:
 
 env:
   UNITY_PROJECT_PATH: unity
-  UNITY_VERSION: 2021.3.45f2
+  UNITY_VERSION: 2022.3.35f1
   BUNDLE_ID: com.questinggoose.probablystolen
 
 jobs:

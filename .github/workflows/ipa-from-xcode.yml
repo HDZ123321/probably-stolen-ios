@@ -1,0 +1,217 @@
+name: IPA from Xcode project
+
+# 说明
+# ---------------------------------------------------------------------------
+# 这条流水线不跑 Unity。它从 Release 里取已经由 Unity 2022.3.35f1c1 批处理
+# 生成好的 Xcode 工程（含 IL2CPP 工具链与生成的 C++ 源码），在 macOS runner
+# 上直接 xcodebuild archive，产出未签名 ipa。
+#
+# 为什么不用 game-ci 重跑 Unity：本机 Unity 许可（Unity_lic.ulf）绑定了
+# 本机网卡 MAC，无法在 GitHub runner 上激活。所以 Unity 侧的编译放在本机，
+# 只把 Xcode 侧的编译交给 runner。
+#
+# 换工程版本时：本机重新跑 iOSBuilder.Build，重新打 tar.gz，覆盖 Release 资产。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ipa-from-xcode.yml"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "承载 Xcode 工程 tar.gz 的 Release tag"
+        type: string
+        default: "xcode-2022.3.35f1"
+      asset_name:
+        description: "Release 里的资产文件名"
+        type: string
+        default: "ios-xcode.tar.gz"
+      configuration:
+        description: "Xcode 构建配置"
+        type: choice
+        options: [Release, Debug]
+        default: Release
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASE_TAG: ${{ inputs.release_tag || 'xcode-2022.3.35f1' }}
+  ASSET_NAME: ${{ inputs.asset_name || 'ios-xcode.tar.gz' }}
+  CONFIGURATION: ${{ inputs.configuration || 'Release' }}
+  BUNDLE_ID: com.questinggoose.probablystolen
+
+jobs:
+  build-ipa:
+    name: xcodebuild → unsigned IPA
+    runs-on: macos-13
+    timeout-minutes: 150
+    steps:
+      - name: Show runner
+        run: |
+          uname -a
+          sw_vers
+          xcodebuild -version || true
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          for candidate in /Applications/Xcode_15.2.app /Applications/Xcode_15.1.app /Applications/Xcode_15.0.1.app /Applications/Xcode_14.3.1.app; do
+            if [ -d "$candidate" ]; then
+              sudo xcode-select -s "$candidate/Contents/Developer"
+              break
+            fi
+          done
+          xcodebuild -version
+
+      - name: Download Xcode project from release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios
+          gh release download "$RELEASE_TAG" \
+            --repo "${{ github.repository }}" \
+            --pattern "$ASSET_NAME" \
+            --output ios-xcode.tar.gz \
+            --clobber
+          ls -lh ios-xcode.tar.gz
+          shasum -a 256 ios-xcode.tar.gz | tee ios-xcode.tar.gz.sha256
+
+      - name: Extract
+        run: |
+          set -euo pipefail
+          tar -xzf ios-xcode.tar.gz -C build/ios
+          echo "--- top level ---"
+          ls -la build/ios
+          echo "--- size ---"
+          du -sh build/ios
+
+      - name: Sanity check project
+        run: |
+          set -euo pipefail
+          cd build/ios
+          test -d Unity-iPhone.xcodeproj || { echo "Unity-iPhone.xcodeproj missing"; exit 1; }
+          test -f Unity-iPhone.xcodeproj/project.pbxproj || { echo "project.pbxproj missing"; exit 1; }
+          test -d Il2CppOutputProject/Source/il2cppOutput || { echo "il2cppOutput missing"; exit 1; }
+          test -d Libraries || { echo "Libraries missing"; exit 1; }
+          HOST_ARCH=$(uname -m)
+          echo "HOST_ARCH=$HOST_ARCH"
+          test -d "Il2CppOutputProject/IL2CPP/build/deploy_$HOST_ARCH" || {
+            echo "IL2CPP toolchain for $HOST_ARCH missing"; ls Il2CppOutputProject/IL2CPP/build; exit 1; }
+          chmod +x "Il2CppOutputProject/IL2CPP/build/deploy_$HOST_ARCH/il2cpp" || true
+          chmod +x "Il2CppOutputProject/IL2CPP/build/deploy_$HOST_ARCH/bee_backend/mac-"*/bee_backend || true
+          echo "--- schemes ---"
+          xcodebuild -project Unity-iPhone.xcodeproj -list
+
+      - name: Install CocoaPods (only if Podfile exists)
+        run: |
+          set -euo pipefail
+          cd build/ios
+          if [ -f Podfile ]; then
+            sudo gem install cocoapods --no-document
+            pod install --repo-update
+          else
+            echo "no Podfile — skipping CocoaPods"
+          fi
+
+      - name: Archive
+        working-directory: build/ios
+        run: |
+          set -o pipefail
+          WORKSPACE=$(ls -d *.xcworkspace 2>/dev/null | head -1 || true)
+          PROJECT=$(ls -d *.xcodeproj 2>/dev/null | head -1 || true)
+          if [ -n "$WORKSPACE" ]; then
+            TARGET="-workspace $WORKSPACE"
+          elif [ -n "$PROJECT" ]; then
+            TARGET="-project $PROJECT"
+          else
+            echo "no Xcode workspace/project found"; ls -la; exit 1
+          fi
+          echo "using $TARGET"
+          mkdir -p build
+          xcodebuild archive \
+            $TARGET \
+            -scheme Unity-iPhone \
+            -configuration "$CONFIGURATION" \
+            -sdk iphoneos \
+            -archivePath "$PWD/build/Unity-iPhone.xcarchive" \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/build/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            ENABLE_BITCODE=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            -quiet 2>&1 | tail -200
+
+      - name: Package unsigned IPA
+        working-directory: build/ios
+        run: |
+          set -euo pipefail
+          APP=$(find build/Unity-iPhone.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -1)
+          if [ -z "$APP" ]; then
+            echo "no .app in archive"; find build/Unity-iPhone.xcarchive -maxdepth 4 -type d | head -40; exit 1
+          fi
+          echo "app=$APP"
+          rm -rf Payload ProbablyStolen-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          # 保证 bundle id 与版本号写死在 Info.plist 里（未签名 ipa 侧载时需要）
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "Payload/$(basename "$APP")/Info.plist" 2>/dev/null || true
+          zip -qry ProbablyStolen-unsigned.ipa Payload
+          ls -lh ProbablyStolen-unsigned.ipa
+          shasum -a 256 ProbablyStolen-unsigned.ipa | tee ProbablyStolen-unsigned.ipa.sha256
+          echo "--- app info ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "Payload/$(basename "$APP")/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "Payload/$(basename "$APP")/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :UISupportedInterfaceOrientations" "Payload/$(basename "$APP")/Info.plist" || true
+
+      - name: Collect dSYM
+        working-directory: build/ios
+        run: |
+          set -euo pipefail
+          if [ -d build/Unity-iPhone.xcarchive/dSYMs ]; then
+            (cd build/Unity-iPhone.xcarchive/dSYMs && zip -qry "$GITHUB_WORKSPACE/dSYMs.zip" .) || true
+            ls -lh "$GITHUB_WORKSPACE/dSYMs.zip" || true
+          fi
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProbablyStolen-unsigned-ipa
+          path: |
+            build/ios/ProbablyStolen-unsigned.ipa
+            build/ios/ProbablyStolen-unsigned.ipa.sha256
+            dSYMs.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach IPA to release
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="ipa-${{ github.run_number }}"
+          gh release create "$TAG" \
+            --repo "${{ github.repository }}" \
+            --title "Probably Stolen unsigned IPA (build ${{ github.run_number }})" \
+            --notes "未签名 ipa，需自签后侧载（Sideloadly / AltStore / TrollStore）。bundle id: $BUNDLE_ID" \
+            build/ios/ProbablyStolen-unsigned.ipa \
+            build/ios/ProbablyStolen-unsigned.ipa.sha256
+          echo "release: https://github.com/${{ github.repository }}/releases/tag/$TAG"
+
+      - name: Log on failure
+        if: failure()
+        run: |
+          echo "--- archive dir ---"
+          find build/ios/build -maxdepth 3 2>/dev/null | head -40 || true
+          echo "--- xcode derived data logs ---"
+          find build/ios/build/DerivedData/Logs -name "*.xcactivitylog" 2>/dev/null | head -5 || true
