@@ -144,7 +144,7 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 - **`ProjectSettings/ProjectSettings.asset` 的 `targetDevice` 被 2022.3 升级改成了 1（iPhoneOnly）**，但每次构建 `iOSBuilder.ApplyPlayerSettings` 都会重设成 `iPadOnly`，产物正确。
 - 剩余 25 个 `Hidden_PostProcessing_*` 占位 shader 零引用（两个组件已禁用），不影响运行，但会让 IL2CPP 多编几个空变体。
 - **`Characters/` 与 `POICards` 两条 atlas 路径在原包里就不存在**：`Characters0*` sprite 在 `sharedassets0/1.assets` 与 `resources.assets` 里零命中；`POICards` 的 12 个名字（`asteroid`/`signal`/`small_ship`/`cargo_pod`/`debris_field`/`large_ship`/`fleet`/`hospital`/`merchant`/`medical_ship`/`repair_ship`/`drug_lab_ship`）同样零命中。原版 PC 走的是 `unknownSprite` 兜底，行为一致，未做补齐。
-- **突袭（Raid）场景的对话推进没有触摸路径**：`RaidScene.dialogueWindow` 只挂了 `DialogueHandler`（监听 `advance_dialogue` 热键），没有 `IPointerClickHandler`。普通对话（`DialogUIManager` / `DialoguePhoneUIManager`）有 `DialogBubbleClickAdvance` 可以点，突袭场景需要额外处理。临时绕法：三指轻点会注入 `Escape`，但推不动对话。
+- **突袭（Raid）场景的对话推进**：`RaidScene.dialogueWindow` 原本只靠 `DialogueHandler` 监听 `advance_dialogue` 热键。`ipa-11` 起在窗口 handler 上挂了 `MDialogueTapAdvance`（`IPointerClickHandler`），点一下就推进；`DialogueHandler.Advance()` 抽出来与键盘共用同一份逻辑，`CanAdvanceByTap()` 在有选项待选时返回 false，避免误跳过选择。
 - **工具箱 1..9 槽只能靠拖拽**：`ToolboxHelper.HandleHotkeys()` 只读 `toolbox_slot_N` 热键，没有触摸路径；槽位本身是 `GameSlotInventory`，可以把物品拖进去。
 
 ## 版本
@@ -158,7 +158,8 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 | Release | 说明 | 大小 | sha256 |
 | --- | --- | --- | --- |
-| `ipa-10` | **当前版本**：修复进游戏闪退 + 纯触屏手势 | 243,566,101 | `c51ee5975075832957b335b37b116f90bc869938f5f1130830374832222caad4` |
+| `ipa-11` | **当前版本**：突袭对话可点按推进 | 243,575,059 | `f82bb55ebfa75960af95f0077ccb0ac87cacf4b7d0d8e15cc080a8e4c5b84cec` |
+| `ipa-10` | 修复进游戏闪退 + 纯触屏手势 | 243,566,101 | `c51ee5975075832957b335b37b116f90bc869938f5f1130830374832222caad4` |
 | `ipa-9` | 首个可启动版本（进游戏闪退） | 243,575,917 | `e16fcb3584d0c21d6aa0cd5deb2eea84005bb08ec036e1dc7703ba31cf654799` |
 
-`ipa-10` 解包校验：`UIDeviceFamily = [2]`、`MinimumOSVersion = 12.0`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`、`ProbablyStolen` / `UnityFramework` 均为 `Mach-O 64-bit arm64`；`global-metadata.dat` 里 `MGestureDriver` 4 次、`MBlit` 7 次、`MVirtualKeys` / `MKeyButton` 0 次。
+`ipa-11` 解包校验：`UIDeviceFamily = [2]`、`MinimumOSVersion = 12.0`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`、`ProbablyStolen` / `UnityFramework` 均为 `Mach-O 64-bit arm64`；`global-metadata.dat` 里 `MDialogueTapAdvance` 3 次、`MGestureDriver` 4 次、`MBlit` 7 次、`MVirtualKeys` / `MKeyButton` 0 次。
