@@ -48,5 +48,4 @@
 
   <!-- mod 系统在 iOS 上不启用（IL2CPP 无 JIT），但 ModLoader 仍引用 Harmony 类型，
        保留避免编译期链接失败 -->
-  <assembly fullname="0Harmony" preserve="all" />
 </linker>

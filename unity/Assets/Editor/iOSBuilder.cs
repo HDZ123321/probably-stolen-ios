@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -22,7 +23,7 @@ using UnityEngine;
 public static class iOSBuilder
 {
     private const string DEFAULT_BUNDLE_ID = "com.questinggoose.probablystolen";
-    private const string DEFAULT_VERSION = "0.46D";
+    private const string DEFAULT_VERSION = "0.46.0";
 
     private static readonly string[] ScenePaths =
     {
@@ -36,7 +37,7 @@ public static class iOSBuilder
         string repoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
         string output = Env("PS_OUTPUT", Path.Combine(repoRoot, "..", "build", "ios"));
         string bundleId = Env("PS_BUNDLE_ID", DEFAULT_BUNDLE_ID);
-        string version = Env("PS_VERSION", DEFAULT_VERSION);
+        string version = SanitizeShortVersion(Env("PS_VERSION", DEFAULT_VERSION));
         string buildNumber = Env("PS_BUILD_NUMBER", "1");
         bool development = Env("PS_DEVELOPMENT", "0") == "1";
         bool symbols = Env("PS_SYMBOLS", "1") == "1";
@@ -47,7 +48,7 @@ public static class iOSBuilder
 
         ApplyPlayerSettings(bundleId, version, buildNumber);
 
-        Directory.CreateDirectory(output);
+        System.IO.Directory.CreateDirectory(output);
 
         BuildPlayerOptions options = new BuildPlayerOptions
         {
@@ -81,7 +82,7 @@ public static class iOSBuilder
         }
 
         string xcodeProject = Path.Combine(output, "Unity-iPhone.xcodeproj");
-        if (!Directory.Exists(xcodeProject))
+        if (!System.IO.Directory.Exists(xcodeProject))
         {
             Debug.LogError("[iOSBuilder] Build succeeded but " + xcodeProject + " is missing.");
             EditorApplication.Exit(1);
@@ -175,6 +176,45 @@ public static class iOSBuilder
     /// 取参数：优先环境变量，其次命令行 `-KEY value` / `-KEY=value`
     /// （game-ci 的 customParameters 是追加到命令行的，不是环境变量）。
     /// </summary>
+    // iOS 的 CFBundleShortVersionString 只接受点分数字（"0.46D" 这种会直接抛 UnityException）。
+    private static string SanitizeShortVersion(string raw)
+    {
+        if (string.IsNullOrEmpty(raw))
+        {
+            return DEFAULT_VERSION;
+        }
+
+        StringBuilder sb = new StringBuilder(raw.Length);
+        bool lastWasDot = true;
+        for (int i = 0; i < raw.Length; i++)
+        {
+            char ch = raw[i];
+            if (ch >= '0' && ch <= '9')
+            {
+                sb.Append(ch);
+                lastWasDot = false;
+            }
+            else if (!lastWasDot)
+            {
+                sb.Append('.');
+                lastWasDot = true;
+            }
+        }
+
+        string cleaned = sb.ToString().Trim('.');
+        if (cleaned.Length == 0)
+        {
+            return DEFAULT_VERSION;
+        }
+
+        if (cleaned.Length > 18)
+        {
+            cleaned = cleaned.Substring(0, 18).TrimEnd('.');
+        }
+
+        return cleaned;
+    }
+
     private static string Env(string key, string fallback)
     {
         string value = Environment.GetEnvironmentVariable(key);

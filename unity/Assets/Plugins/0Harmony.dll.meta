@@ -24,6 +24,21 @@ PluginImporter:
       enabled: 1
       settings:
         DefaultValueInitialized: true
+  - first:
+      iPhone: iOS
+    second:
+      enabled: 0
+      settings:
+        AddToEmbeddedBinaries: false
+        CompileFlags:
+        FrameworkDependencies:
+  - first:
+      tvOS: tvOS
+    second:
+      enabled: 0
+      settings:
+        CompileFlags:
+        FrameworkDependencies:
   output:
     dllType: 0
     scriptingRuntimeVersion: 0

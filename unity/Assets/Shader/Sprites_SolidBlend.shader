@@ -32,8 +32,8 @@ Shader "Sprites/SolidBlend"
 		Pass
 		{
 			CGPROGRAM
-			#pragma vertex SpriteVert
-			#pragma fragment SpriteFrag
+			#pragma vertex SolidBlendVert
+			#pragma fragment SolidBlendFrag
 			#pragma target 2.0
 			#pragma multi_compile_instancing
 			#pragma multi_compile_local _ PIXELSNAP_ON
@@ -43,16 +43,7 @@ Shader "Sprites/SolidBlend"
 			float4 _SolidColor;
 			float _SolidBlend;
 
-			fixed4 SampleSpriteTexture(float2 uv)
-			{
-				fixed4 color = tex2D(_MainTex, uv);
-				#if ETC1_EXTERNAL_ALPHA
-				color.a = tex2D(_AlphaTex, uv).r;
-				#endif
-				return color;
-			}
-
-			v2f SpriteVert(appdata_t IN)
+			v2f SolidBlendVert(appdata_t IN)
 			{
 				v2f OUT;
 				UNITY_SETUP_INSTANCE_ID(IN);
@@ -69,7 +60,7 @@ Shader "Sprites/SolidBlend"
 				return OUT;
 			}
 
-			fixed4 SpriteFrag(v2f IN) : SV_Target
+			fixed4 SolidBlendFrag(v2f IN) : SV_Target
 			{
 				UNITY_SETUP_INSTANCE_ID(IN);
 				fixed4 c = SampleSpriteTexture(IN.texcoord) * IN.color;
