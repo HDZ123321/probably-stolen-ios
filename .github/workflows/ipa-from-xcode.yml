@@ -37,6 +37,12 @@ concurrency:
   group: ipa-${{ github.ref }}
   cancel-in-progress: true
 
+# Release 是 ipa 的交付渠道，默认 GITHUB_TOKEN 只有 contents: read，
+# 建 release / 上传资产会报 "Resource not accessible by integration"。
+permissions:
+  contents: write
+  actions: read
+
 env:
   RELEASE_TAG: ${{ inputs.release_tag || 'xcode-2022.3.35f1' }}
   ASSET_NAME: ${{ inputs.asset_name || 'ios-xcode.tar.gz' }}
