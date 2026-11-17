@@ -27,17 +27,17 @@ public sealed class MDebugAutoStart : MonoBehaviour
 	private void Start()
 	{
 		float delay = ReadFloat(DelayFlag, DefaultDelay);
-		Debug.Log("[MDebugAutoStart] loading InventoryScene in " + delay.ToString("0.0") + "s");
+		UnityEngine.Debug.Log("[MDebugAutoStart] loading InventoryScene in " + delay.ToString("0.0") + "s");
 		StartCoroutine(LoadAfter(delay));
 	}
 
 	private IEnumerator LoadAfter(float delay)
 	{
 		yield return new WaitForSecondsRealtime(delay);
-		Debug.Log("[MDebugAutoStart] SceneManager.LoadScene(\"InventoryScene\", Single)");
+		UnityEngine.Debug.Log("[MDebugAutoStart] SceneManager.LoadScene(\"InventoryScene\", Single)");
 		SceneManager.LoadScene("InventoryScene", LoadSceneMode.Single);
 		yield return new WaitForSecondsRealtime(1f);
-		Debug.Log("[MDebugAutoStart] scene=" + SceneManager.GetActiveScene().name + " frame=" + Time.frameCount);
+		UnityEngine.Debug.Log("[MDebugAutoStart] scene=" + SceneManager.GetActiveScene().name + " frame=" + Time.frameCount);
 	}
 
 	private static bool HasFlag(string flag)

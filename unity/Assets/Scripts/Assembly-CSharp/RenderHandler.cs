@@ -334,6 +334,10 @@ public class RenderHandler : MonoBehaviour
 		outsideRight = borderDict.GetValueOrDefault("outside_right");
 		borderOutsideTopRounded = LoadFromAtlas("Window/elements_outer", "border_outside_top_rounded");
 		borderOutsideTopRoundedCrop = LoadFromAtlas("Window/elements_outer", "border_outside_top_rounded_crop");
+		// The shipped Window/ sprites carry AssetRipper's re-packed rects, so the LoadAll lookups
+		// above resolve to the wrong pixels (or to nothing at all). Overwrite them with sprites cut
+		// from the genuine retail pages before any window gets constructed.
+		MobilePort.MWindowAtlas.Install(this);
 	}
 
 	private static string ParentFolderOf(string path)
@@ -392,6 +396,17 @@ public class RenderHandler : MonoBehaviour
 		if (name == null || atlasPath == null)
 		{
 			return null;
+		}
+		// AssetRipper rewrote every window sprite's rect against a re-packed atlas, so the shipped
+		// rects do not point at the retail pixels. MobilePort.MWindowAtlas rebuilds them from the
+		// genuine retail pages; consult it first for anything under Window/.
+		if (atlasPath.StartsWith("Window/", System.StringComparison.Ordinal))
+		{
+			Sprite retail;
+			if (MobilePort.MWindowAtlas.TryGetSprite(name, out retail))
+			{
+				return retail;
+			}
 		}
 		if (!atlasCache.TryGetValue(atlasPath, out var value))
 		{

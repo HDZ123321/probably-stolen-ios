@@ -9,6 +9,7 @@ using UnityEngine;
 /// build expects:
 ///
 ///   idle
+///     single-finger double tap -> control_hints (toggles the tutorial hint overlay)
 ///     two-finger tap   -> right button press + release (secondary_click)
 ///     two-finger drag  -> scroll wheel delta (mouseScrollDelta)
 ///     three-finger tap -> Escape (menu_back)
@@ -54,6 +55,9 @@ public class MGestureDriver : MonoBehaviour
 
 	private bool threeFingerFired;
 
+	/// <summary>Set once a single-finger double tap has fired, so the pair is not counted twice.</summary>
+	private bool singleTapHandled;
+
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 	private static void Bootstrap()
 	{
@@ -91,8 +95,42 @@ public class MGestureDriver : MonoBehaviour
 		}
 		else
 		{
+			HandleSingleFinger();
 			ResetGestures();
 		}
+	}
+
+	/// <summary>
+	/// A single-finger double tap toggles the tutorial hint overlay.
+	///
+	/// The PC build only exposes that overlay on the <c>control_hints</c> hotkey (O by default),
+	/// and once the player closed it there was no way back in on a touch device. Unity reports the
+	/// first touch as the mouse cursor plus the left button, and it already runs its own tap
+	/// detection (movement and interval thresholds included), so <c>tapCount</c> on the primary
+	/// touch is exactly what a double click means here. Injecting the bound key keeps
+	/// <c>StoreUIManager.ToggleControlHintOverlay</c> as the single source of truth.
+	/// </summary>
+	private void HandleSingleFinger()
+	{
+		if (Input.touchCount != 1)
+		{
+			if (Input.touchCount == 0)
+			{
+				singleTapHandled = false;
+			}
+			return;
+		}
+		Touch touch = Input.GetTouch(0);
+		if (touch.phase != TouchPhase.Began)
+		{
+			return;
+		}
+		if (singleTapHandled || touch.tapCount < 2)
+		{
+			return;
+		}
+		singleTapHandled = true;
+		MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.CONTROL_HINTS));
 	}
 
 	/// <summary>
