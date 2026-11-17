@@ -21,6 +21,14 @@ public class DialogueHandler : EmptyActionHandler
 
 	protected override void OnEventPress(ISet<KeyCode> keysPressed)
 	{
+		Advance();
+	}
+
+	/// <summary>
+	/// 推进当前突袭对话。键盘（advance_dialogue 热键）与触摸（MDialogueTapAdvance）共用这一份逻辑。
+	/// </summary>
+	public void Advance()
+	{
 		RaidScene raidScene = GameMaster.current.raidScene;
 		Dialogue dialogue = raidScene?.currentDialogue;
 		if (dialogue == null)
@@ -44,6 +52,22 @@ public class DialogueHandler : EmptyActionHandler
 		{
 			raidScene.CompleteDialogueAnimation();
 		}
+	}
+
+	/// <summary>
+	/// 当前是否可以靠点按推进（有对话、且没有选项待选）。
+	/// </summary>
+	public static bool CanAdvanceByTap()
+	{
+		DialogueHandler handler = current;
+		if (handler == null || !handler.enabled)
+		{
+			return false;
+		}
+		GameMaster master = GameMaster.current;
+		RaidScene raidScene = master?.raidScene;
+		Dialogue dialogue = raidScene?.currentDialogue;
+		return dialogue != null && !dialogue.HasChoices();
 	}
 
 	protected override void OnEventRelease(ISet<KeyCode> keysPressed)

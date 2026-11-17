@@ -221,6 +221,7 @@ public class RaidScene
 		dialogueWindow = new PixelWindow(canMove: false, "Dialogue");
 		dialogueElement = new ScrollableRichTextElement();
 		dialogueWindow.Attach(dialogueElement);
+		MDialogueTapAdvance.Attach(dialogueWindow.handler.gameObject);
 		portraitWindow = new PixelWindow(canMove: false, "Name");
 		portraitElement = new SpritePixelElement("Portraits/Unknown", "Idle");
 		portraitWindow.Attach(portraitElement);
