@@ -195,6 +195,9 @@ jobs:
           fi
 
       - name: Upload IPA artifact
+        # Artifact storage on this account is capped; the Release below is the
+        # real delivery channel, so a quota failure must not fail the job.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ProbablyStolen-unsigned-ipa
@@ -206,18 +209,24 @@ jobs:
           retention-days: 30
 
       - name: Attach IPA to release
-        if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           TAG="ipa-${{ github.run_number }}"
-          gh release create "$TAG" \
-            --repo "${{ github.repository }}" \
-            --title "Probably Stolen unsigned IPA (build ${{ github.run_number }})" \
-            --notes "未签名 ipa，需自签后侧载（Sideloadly / AltStore / TrollStore）。bundle id: $BUNDLE_ID" \
-            build/ios/ProbablyStolen-unsigned.ipa \
-            build/ios/ProbablyStolen-unsigned.ipa.sha256
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              build/ios/ProbablyStolen-unsigned.ipa \
+              build/ios/ProbablyStolen-unsigned.ipa.sha256 \
+              --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" \
+              --repo "${{ github.repository }}" \
+              --title "Probably Stolen unsigned IPA (build ${{ github.run_number }})" \
+              --notes "未签名 ipa，需自签后侧载（Sideloadly / AltStore / TrollStore）。bundle id: $BUNDLE_ID" \
+              build/ios/ProbablyStolen-unsigned.ipa \
+              build/ios/ProbablyStolen-unsigned.ipa.sha256
+          fi
           echo "release: https://github.com/${{ github.repository }}/releases/tag/$TAG"
 
       - name: Log on failure
