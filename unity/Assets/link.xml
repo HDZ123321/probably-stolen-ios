@@ -1,0 +1,52 @@
+<linker>
+  <!--
+    Probably Stolen - iOS 移植版 IL2CPP 保留清单
+
+    游戏用到的第三方库大量依赖反射（Easy Save 3 的 ES3Type 扫描、Unity.Localization 的
+    SmartFormat formatter、Newtonsoft.Json 的契约解析），managedStrippingLevel=1 下会被裁掉，
+    运行时抛 MissingMethodException / TypeLoadException。
+
+    注意：Easy Save 3（ES3 / ES3Types / ES3Internal）与 EPOOutline 的源码都在
+    Assembly-CSharp-firstpass 程序集里，没有独立 dll，靠下面那条 preserve="all" 覆盖。
+  -->
+
+  <!-- 游戏自身：场景与 prefab 里以 MonoBehaviour 形式引用的类型需要保留字段布局 -->
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+  <assembly fullname="Assembly-CSharp-firstpass" preserve="all" />
+
+  <!-- 本地化：SmartFormat 通过反射构造 formatter 与 source -->
+  <assembly fullname="Unity.Localization" preserve="all" />
+  <assembly fullname="Unity.ResourceManager" preserve="all" />
+  <assembly fullname="Unity.Addressables" preserve="all" />
+  <assembly fullname="Unity.ScriptableBuildPipeline" preserve="all" />
+
+  <!-- TextMeshPro / UGUI：字体资产与 UI 组件以反射方式读取 -->
+  <assembly fullname="Unity.TextMeshPro" preserve="all" />
+  <assembly fullname="UnityEngine.UI" preserve="all" />
+
+  <!-- 补间 / 文本动画 / 描边 -->
+  <assembly fullname="DOTween" preserve="all" />
+  <assembly fullname="DOTweenPro" preserve="all" />
+  <assembly fullname="DemiLib" preserve="all" />
+  <assembly fullname="Febucci.Attributes.Runtime" preserve="all" />
+  <assembly fullname="Febucci.TextAnimator.Runtime" preserve="all" />
+  <assembly fullname="Febucci.TextAnimator.TMP.Runtime" preserve="all" />
+
+  <!-- 掉落表 / 工具库 -->
+  <assembly fullname="RNGNeeds" preserve="all" />
+  <assembly fullname="StarphaseTools.Core" preserve="all" />
+  <assembly fullname="Newtonsoft.Json" preserve="all" />
+  <assembly fullname="CsvExport" preserve="all" />
+
+  <!-- 2D / 像素完美相机：EmporiumEntry.pixelPerfectCamera 字段类型 -->
+  <assembly fullname="Unity.2D.PixelPerfect" preserve="all" />
+  <assembly fullname="Unity.2D.Animation.Runtime" preserve="all" />
+  <assembly fullname="Unity.2D.Common.Runtime" preserve="all" />
+
+  <!-- 开发者控制台：DevConsoleStripper 会反射扫描命令类型 -->
+  <assembly fullname="QFSW.QC" preserve="all" />
+
+  <!-- mod 系统在 iOS 上不启用（IL2CPP 无 JIT），但 ModLoader 仍引用 Harmony 类型，
+       保留避免编译期链接失败 -->
+  <assembly fullname="0Harmony" preserve="all" />
+</linker>

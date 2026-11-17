@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+// GitHub Actions（以及本地 Unity）用的 iOS 构建入口。
+//
+// 命令行：
+//   Unity -quit -batchmode -nographics -projectPath <repo>/unity \
+//         -executeMethod iOSBuilder.Build -logFile -
+//
+// 环境变量（都可省略，省略时用下面的默认值）：
+//   PS_BUNDLE_ID       覆盖 bundle identifier
+//   PS_BUILD_NUMBER     覆盖 buildNumber
+//   PS_VERSION          覆盖 bundleVersion
+//   PS_OUTPUT           Xcode 工程输出目录（默认 <repo>/build/ios）
+//   PS_DEVELOPMENT      1 = Development Build（默认 0）
+//   PS_SYMBOLS          1 = 生成符号表（默认 1）
+public static class iOSBuilder
+{
+    private const string DEFAULT_BUNDLE_ID = "com.questinggoose.probablystolen";
+    private const string DEFAULT_VERSION = "0.46D";
+
+    private static readonly string[] ScenePaths =
+    {
+        "Assets/Scenes/EmporiumMenu.unity",
+        "Assets/Scenes/InventoryScene.unity"
+    };
+
+    [MenuItem("Probably Stolen/iOS/Build Xcode Project")]
+    public static void Build()
+    {
+        string repoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        string output = Env("PS_OUTPUT", Path.Combine(repoRoot, "..", "build", "ios"));
+        string bundleId = Env("PS_BUNDLE_ID", DEFAULT_BUNDLE_ID);
+        string version = Env("PS_VERSION", DEFAULT_VERSION);
+        string buildNumber = Env("PS_BUILD_NUMBER", "1");
+        bool development = Env("PS_DEVELOPMENT", "0") == "1";
+        bool symbols = Env("PS_SYMBOLS", "1") == "1";
+
+        Debug.Log("[iOSBuilder] repo=" + repoRoot);
+        Debug.Log("[iOSBuilder] output=" + output);
+        Debug.Log("[iOSBuilder] bundleId=" + bundleId + " version=" + version + " build=" + buildNumber);
+
+        ApplyPlayerSettings(bundleId, version, buildNumber);
+
+        Directory.CreateDirectory(output);
+
+        BuildPlayerOptions options = new BuildPlayerOptions
+        {
+            scenes = ResolveScenes(),
+            locationPathName = output,
+            target = BuildTarget.iOS,
+            targetGroup = BuildTargetGroup.iOS,
+            options = development ? BuildOptions.Development : BuildOptions.None
+        };
+
+        // symbols 在 PlayerSettings 里控制（iOS 符号表随 Xcode 工程生成），BuildOptions 没有对应项
+        if (symbols)
+        {
+            Debug.Log("[iOSBuilder] Symbol generation requested (dSYM produced by Xcode archive step).");
+        }
+
+        BuildReport report = BuildPipeline.BuildPlayer(options);
+        BuildSummary summary = report.summary;
+
+        Debug.Log("[iOSBuilder] result=" + summary.result +
+                  " size=" + summary.totalSize +
+                  " errors=" + summary.totalErrors +
+                  " warnings=" + summary.totalWarnings +
+                  " duration=" + summary.totalTime);
+
+        if (summary.result != BuildResult.Succeeded)
+        {
+            // batchmode 下必须显式给非零退出码，否则 CI 会当成功
+            EditorApplication.Exit(1);
+            return;
+        }
+
+        string xcodeProject = Path.Combine(output, "Unity-iPhone.xcodeproj");
+        if (!Directory.Exists(xcodeProject))
+        {
+            Debug.LogError("[iOSBuilder] Build succeeded but " + xcodeProject + " is missing.");
+            EditorApplication.Exit(1);
+            return;
+        }
+
+        Debug.Log("[iOSBuilder] Xcode project ready at " + xcodeProject);
+        EditorApplication.Exit(0);
+    }
+
+    /// <summary>只跑设置，不构建。用于在 CI 里单独校验 PlayerSettings 是否正确落盘。</summary>
+    [MenuItem("Probably Stolen/iOS/Apply Player Settings Only")]
+    public static void ApplySettingsOnly()
+    {
+        ApplyPlayerSettings(
+            Env("PS_BUNDLE_ID", DEFAULT_BUNDLE_ID),
+            Env("PS_VERSION", DEFAULT_VERSION),
+            Env("PS_BUILD_NUMBER", "1"));
+        AssetDatabase.SaveAssets();
+        Debug.Log("[iOSBuilder] PlayerSettings applied.");
+    }
+
+    private static void ApplyPlayerSettings(string bundleId, string version, string buildNumber)
+    {
+        PlayerSettings.companyName = "Questing Goose Studio";
+        PlayerSettings.productName = "Probably Stolen";
+        PlayerSettings.bundleVersion = version;
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, bundleId);
+        PlayerSettings.iOS.buildNumber = buildNumber;
+
+        // IL2CPP + .NET Standard 2.0（与 PC 版 apiCompatibilityLevel 3 一致）
+        PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
+        PlayerSettings.SetApiCompatibilityLevel(BuildTargetGroup.iOS, ApiCompatibilityLevel.NET_Standard_2_0);
+        PlayerSettings.SetIl2CppCompilerConfiguration(BuildTargetGroup.iOS, Il2CppCompilerConfiguration.Release);
+        PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.iOS, ManagedStrippingLevel.Low);
+
+        // iPad 优先：只允许横屏，靠 MPortSettings 做填充/黑边两档
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait = false;
+        PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+        PlayerSettings.allowedAutorotateToLandscapeRight = true;
+        PlayerSettings.iOS.requiresFullScreen = true;
+
+        PlayerSettings.iOS.targetOSVersionString = "12.0";
+        PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPadOnly;
+        PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+
+        // 手柄/键鼠都不需要，触屏由 MInput + MVirtualKeys 接管
+        PlayerSettings.iOS.hideHomeButton = true;
+        PlayerSettings.iOS.exitOnSuspend = false;
+
+        // 120Hz ProMotion（MDisplay 里也按 refreshRate 自适应）
+        PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+        PlayerSettings.iOS.appleDeveloperTeamID = Env("PS_TEAM_ID", string.Empty);
+
+        // Metal
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.iOS, new[] { UnityEngine.Rendering.GraphicsDeviceType.Metal });
+
+        PlayerSettings.colorSpace = ColorSpace.Gamma;
+
+        EditorBuildSettings.scenes = ScenePaths
+            .Where(File.Exists)
+            .Select(p => new EditorBuildSettingsScene(p, true))
+            .ToArray();
+
+        AssetDatabase.SaveAssets();
+    }
+
+    private static string[] ResolveScenes()
+    {
+        List<string> scenes = ScenePaths.Where(File.Exists).ToList();
+        if (scenes.Count == 0)
+        {
+            // 兜底：从 EditorBuildSettings 里取已启用的场景
+            scenes = EditorBuildSettings.scenes
+                .Where(s => s.enabled && File.Exists(s.path))
+                .Select(s => s.path)
+                .ToList();
+        }
+        if (scenes.Count == 0)
+        {
+            throw new InvalidOperationException("[iOSBuilder] No scenes found to build.");
+        }
+        Debug.Log("[iOSBuilder] scenes: " + string.Join(", ", scenes));
+        return scenes.ToArray();
+    }
+
+    private static string Env(string key, string fallback)
+    {
+        string value = Environment.GetEnvironmentVariable(key);
+        return string.IsNullOrEmpty(value) ? fallback : value;
+    }
+}

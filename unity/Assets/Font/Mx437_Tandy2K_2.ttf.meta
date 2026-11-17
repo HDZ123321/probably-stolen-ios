@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: 95926fb5e88d7ad4a85b2d77013e19db
+timeCreated: 1794892956
+licenseType: Free
+TrueTypeFontImporter:
+  serializedVersion: 4
+  externalObjects: {}
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Mx437 Tandy2K
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 38176116e884fc74ebcdbf9a08ae47cb, type: 3}
+  customCharacters:
+  fontRenderingMode: 2
+  output:
+    hasEmptyFontData: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:
