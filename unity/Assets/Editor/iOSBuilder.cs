@@ -171,9 +171,46 @@ public static class iOSBuilder
         return scenes.ToArray();
     }
 
+    /// <summary>
+    /// 取参数：优先环境变量，其次命令行 `-KEY value` / `-KEY=value`
+    /// （game-ci 的 customParameters 是追加到命令行的，不是环境变量）。
+    /// </summary>
     private static string Env(string key, string fallback)
     {
         string value = Environment.GetEnvironmentVariable(key);
-        return string.IsNullOrEmpty(value) ? fallback : value;
+        if (!string.IsNullOrEmpty(value))
+        {
+            return value;
+        }
+
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length; i++)
+        {
+            string arg = args[i];
+            if (arg.Length == 0)
+            {
+                continue;
+            }
+
+            // -PS_OUTPUT=path
+            if (arg.Length > key.Length + 1 &&
+                arg[0] == '-' &&
+                arg.Substring(1, key.Length) == key &&
+                arg[key.Length + 1] == '=')
+            {
+                return arg.Substring(key.Length + 2).Trim('"');
+            }
+
+            // -PS_OUTPUT path
+            if (arg.Length == key.Length + 1 &&
+                arg[0] == '-' &&
+                arg.Substring(1) == key &&
+                i + 1 < args.Length)
+            {
+                return args[i + 1].Trim('"');
+            }
+        }
+
+        return fallback;
     }
 }
