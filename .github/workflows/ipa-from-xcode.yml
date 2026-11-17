@@ -58,13 +58,25 @@ jobs:
       - name: Select Xcode
         run: |
           set -euo pipefail
-          for candidate in /Applications/Xcode_16.2.app /Applications/Xcode_16.1.app /Applications/Xcode_16.0.app /Applications/Xcode_15.4.app /Applications/Xcode_15.2.app; do
-            if [ -d "$candidate" ]; then
-              sudo xcode-select -s "$candidate/Contents/Developer"
-              break
-            fi
-          done
+          # Keep the runner default unless it lacks an iOS SDK. Some images ship
+          # Xcode versions without the matching iOS platform installed, which
+          # fails later at ibtool with "iOS xx Platform Not Installed".
+          current="$(xcode-select -p)"
+          if xcodebuild -showsdks 2>/dev/null | grep -q "iphoneos"; then
+            echo "default Xcode has an iOS SDK: $current"
+          else
+            for candidate in /Applications/Xcode_16.4.app /Applications/Xcode_16.3.app \
+                             /Applications/Xcode_16.2.app /Applications/Xcode_16.1.app \
+                             /Applications/Xcode_16.0.app /Applications/Xcode_15.4.app \
+                             /Applications/Xcode_15.2.app; do
+              if [ -d "$candidate" ] && "$candidate/Contents/Developer/usr/bin/xcodebuild" -showsdks 2>/dev/null | grep -q "iphoneos"; then
+                sudo xcode-select -s "$candidate/Contents/Developer"
+                break
+              fi
+            done
+          fi
           xcodebuild -version
+          xcodebuild -showsdks | grep -E "iOS|iphoneos" || true
 
       - name: Download Xcode project from release
         env:
