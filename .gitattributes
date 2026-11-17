@@ -1,0 +1,32 @@
+# Unity 资源走 LFS 会拖慢 clone，且单文件最大 32MB，直接用普通 git
+* text=auto
+
+# Unity YAML 资产保持 LF，避免 Windows 上 CRLF 造成 .meta diff 噪音
+*.unity       text eol=lf
+*.prefab      text eol=lf
+*.asset       text eol=lf
+*.mat         text eol=lf
+*.meta        text eol=lf
+*.controller  text eol=lf
+*.anim        text eol=lf
+*.shader      text eol=lf
+*.cginc       text eol=lf
+*.hlsl        text eol=lf
+
+# 二进制
+*.dll         binary
+*.so          binary
+*.a           binary
+*.bundle      binary
+*.png         binary
+*.jpg         binary
+*.ttf         binary
+*.otf         binary
+*.ogg         binary
+*.wav         binary
+*.unity3d     binary
+*.ipa         binary
+
+# Unity 生成的工程文件不参与 diff
+*.csproj      -text -diff
+*.sln         -text -diff
