@@ -46,7 +46,7 @@ env:
 jobs:
   build-ipa:
     name: xcodebuild → unsigned IPA
-    runs-on: macos-13
+    runs-on: macos-15
     timeout-minutes: 150
     steps:
       - name: Show runner
@@ -58,7 +58,7 @@ jobs:
       - name: Select Xcode
         run: |
           set -euo pipefail
-          for candidate in /Applications/Xcode_15.2.app /Applications/Xcode_15.1.app /Applications/Xcode_15.0.1.app /Applications/Xcode_14.3.1.app; do
+          for candidate in /Applications/Xcode_16.2.app /Applications/Xcode_16.1.app /Applications/Xcode_16.0.app /Applications/Xcode_15.4.app /Applications/Xcode_15.2.app; do
             if [ -d "$candidate" ]; then
               sudo xcode-select -s "$candidate/Contents/Developer"
               break

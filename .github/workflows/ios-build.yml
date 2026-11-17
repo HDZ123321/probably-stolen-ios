@@ -29,7 +29,7 @@ jobs:
   # ---------------------------------------------------------------- Unity → Xcode
   build-xcode:
     name: Unity → Xcode project
-    runs-on: macos-13
+    runs-on: macos-15
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +81,7 @@ jobs:
     name: Xcode → IPA (unsigned)
     needs: build-xcode
     if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.export_ipa) }}
-    runs-on: macos-13
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -94,7 +94,7 @@ jobs:
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s /Applications/Xcode_15.2.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
           xcodebuild -version
 
       - name: Install CocoaPods
@@ -177,7 +177,7 @@ jobs:
     name: Sign IPA (optional)
     needs: export-ipa
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    runs-on: macos-13
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - name: Check signing secrets
