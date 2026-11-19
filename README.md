@@ -144,6 +144,21 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 `StoreUIManager.ToggleControlHintOverlay()` 本身是幂等开关，问题在触摸侧没有入口（只绑 `control_hints` 热键，默认 `O`）。`ipa-12` 起 `MGestureDriver` 增加**单指双击 = `control_hints`**：`HandleSingleFinger()` 在 `touchCount == 1` 且 `TouchPhase.Began` 时读 `touch.tapCount >= 2`，注入 `MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.CONTROL_HINTS))`。探针实测两次注入后 `overlay activeSelf` 由 `True → False → True`，链路通。
 
+## 触摸快速转移（ipa-13）
+
+PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是 Ctrl / Shift / Alt + 点击，触屏没有修饰键，`MQuickTransfer` 提供两条入口：
+
+- **上下文菜单**（可发现路径）：双指轻点物品，菜单从 8 行变 11 行，末尾多出「送入背包 / 放上展柜 / 收进仓库」。`ItemContextHandler.OnEventInit()` 用 `touchQuickMove = MPortSettings.IsTouchPlatform` 门控，桌面构建仍是 8 行、热键照旧。
+- **拖拽中双指长按 0.6s**（快路径）：等价 Ctrl + 点击，直接送入背包。`MGestureDriver.QUICK_HOLD_DURATION = 0.6f` 刻意长于 `TAP_MAX_DURATION = 0.35f`，否则会抢掉双指轻点（翻转）与双指拖动（旋转）。
+
+目标容器选择逐条照搬三个 PC handler 的比较链，调用同一批 `GraphUtils` 入口。移植时踩到三个 PC 路径上碰不到的坑：
+
+1. `GraphUtils.TryAcceptOnce` 返回的是**未接受的数量**，全部接受时返回 0。PC handler 忽略返回值，所以这个语义陷阱在桌面不显形；移植版最初按 `> 0` 判成功，方向正好相反。现统一走 `MQuickTransfer.Accepted()` 判 `== 0`。
+2. `GraphUtils.CanInsertToActiveContainer` 对 `FindLast` 的结果先解引用再判空（`pixelWindow.canMove` 在 `pixelWindow != null` 之前），没有其他窗口能放下物品时直接 NRE。PC 侧因为热键路径只在兼容窗口恰好打开时才走到这里，从不触发；触屏没有这个前置条件。现改用本地空安全副本。
+3. 新存档里 `backInvWindow` 可能为 null，`IsVisible()` 前补判空。
+
+探针 `-mtestquick`（`MDebugUIProbe`）验证：菜单 `grid=1x11`，三个新按钮 `w=45`（4 汉字）vs 其余 `w=25`；合成一个 probe 物品塞进 `frontInvinvElement` 并标记 `IS_OWNED_TAG` 后，`Inventory:ok` / `Showcase:ok` / `Storage:ok` 三条链全部走通，`Exception` 计数 0。
+
 ## 闪退根因与修复（ipa-10）
 
 点「开始游戏」后闪退不是 iOS 特有，PC 上同样必崩。用本机 Unity 出 Windows Standalone 播放器 + `-mautostart` 自动进 `InventoryScene` 复现，日志 81850 行 / 14866 条 `NullReferenceException`。四个独立缺陷：
@@ -180,9 +195,12 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 | Release | 说明 | 大小 | sha256 |
 | --- | --- | --- | --- |
-| `ipa-12` | **当前版本**：修复进游戏全空白（纸窗/纸页/资源大小写）+ 双击开关提示 | 243,595,657 | `c8843c455a18e7a31c2f8ec87a4dc345d18da953e7fcc974ab995ee3990ec509` |
+| `ipa-13` | **当前版本**：触摸快速转移、提示面板缺字与排版、安全区、画布缩放 | 243,620,069 | `2802321b71e486fcbc75659d225a21918cd57c8fd1490a381277fc1cda6568e1` |
+| `ipa-12` | 修复进游戏全空白（纸窗/纸页/资源大小写）+ 双击开关提示 | 243,595,657 | `c8843c455a18e7a31c2f8ec87a4dc345d18da953e7fcc974ab995ee3990ec509` |
 | `ipa-11` | 突袭对话可点按推进 | 243,575,059 | `f82bb55ebfa75960af95f0077ccb0ac87cacf4b7d0d8e15cc080a8e4c5b84cec` |
 | `ipa-10` | 修复进游戏闪退 + 纯触屏手势 | 243,566,101 | `c51ee5975075832957b335b37b116f90bc869938f5f1130830374832222caad4` |
 | `ipa-9` | 首个可启动版本（进游戏闪退） | 243,575,917 | `e16fcb3584d0c21d6aa0cd5deb2eea84005bb08ec036e1dc7703ba31cf654799` |
 
 `ipa-12` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`global-metadata.dat` 里 `MWindowAtlas` 4 次、`MWindowSpriteTable` 4 次、`MDialogueTapAdvance` 3 次、`PaperAssetCatalog` 9 次、`MGestureDriver` 4 次、`MBlit` 7 次、`MVirtualKeys` / `MKeyButton` 0 次；`Data/resources.assets` 里 `PaperAssetCatalog` 命中 1。
+
+`ipa-13` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,611,240 字节）里 `MQuickTransfer` 4 次、`MTouchHintText` 4 次、`MSafeArea` 5 次、`MCanvasTuner` 4 次、`MGestureDriver` 4 次、`nodeButtonQuickBag` / `canQuickMove` / `CanInsertToActiveContainer` 各 1 次；`Data/sharedassets0.assets` 里 `NotoSansSC` 命中 5、`NotoSansSC-VariableFont_wght Atlas 1`（第二图集页）命中 1，确认多图集随包发出。
