@@ -140,9 +140,37 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 修完探针（Windows Standalone + `-mdumpui -mopenwanted`）实测：`[MWindowAtlas] installed 110 retail sprites from 5 pages`；`SPR fill=background_fill_paper rect=(96,448,16,16) tex=elements_outer_0`、`outside`/`inside` 指向 `background_0`；`No sprite found for key` 计数 0；`_WantedPanel` 打开后 `wanted.png`（666×930 米色纸页）与 3×3 顾客卡片、价格标签全部正常。
 
-## 提示开关（ipa-12）
+## 提示开关（ipa-12 → ipa-14）
 
-`StoreUIManager.ToggleControlHintOverlay()` 本身是幂等开关，问题在触摸侧没有入口（只绑 `control_hints` 热键，默认 `O`）。`ipa-12` 起 `MGestureDriver` 增加**单指双击 = `control_hints`**：`HandleSingleFinger()` 在 `touchCount == 1` 且 `TouchPhase.Began` 时读 `touch.tapCount >= 2`，注入 `MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.CONTROL_HINTS))`。探针实测两次注入后 `overlay activeSelf` 由 `True → False → True`，链路通。
+`StoreUIManager.ToggleControlHintOverlay()` 本身是幂等开关，问题在触摸侧没有入口（只绑 `control_hints` 热键，默认 `O`）。
+
+`ipa-12` 曾用**单指双击 = `control_hints`**（`touch.tapCount >= 2` 注入 `MInput.TapVirtual`）补这个入口，但双击同时是游戏自己「打开垃圾桶 / 展示柜」的交互 —— 每次双击开物件都会顺手把提示面板切一次。`ipa-14` 删掉整条双击映射，单指完全交还给引擎的 touch→mouse 转换，改由常驻按钮开关。
+
+`MHintButton` 不新建按钮：场景里 `CanvasScreenLayer2/_ControlOverLay/CloseOverlayButton` 已经绑好 `ToggleControlHintOverlay`，也带 Image 三态图和 `ButtonTextColor`。把它克隆一份挂到 `CanvasScreenLayer2` 下（脱离 `_ControlOverLay` 的 active 开关，那是面板显隐的唯一控制点），原件 `SetActive(false)` 避免重叠，锚到右下角 `(-24, 24)` 并交给 `MSafeArea.Track` 追踪安全区。文案随面板状态在「操作提示」/「关闭提示」之间切换。
+
+克隆件的 Text 上挂着 `LocalizeStringEvent`，`SetActive` 后会把文案刷回表里的模板值 —— 和 `TMPLocalizer` / `ScriptFontSwap` 一样必须先停用再写。
+
+## 触摸操作第二轮（ipa-14）
+
+除了提示开关改常驻，`ipa-14` 还补了两条触屏上真正缺的入口。
+
+### 拖拽操作条 `MDragActionBar`
+
+拖拽物品时旋转要双指左右滑、翻转要双指轻点、复位要三指轻点，而拖拽本身已经占住一根手指 —— 每次转物品都要双手配合，落点还不好控，比 PC 上按 E/Q/F/R 差得远。
+
+现在拖拽期间右下角出现四个按钮「左转 / 右转 / 翻转 / 复位」，`Tap(int)` 直接注入 `rotate_ccw` / `rotate_cw` / `flip_item` / `reset_orientation` 虚拟键，走 `ItemMouseDragHandler.OnEventPress` 的 `isDragging` 分支原有的按键路径，不碰拖拽状态机。
+
+操作条在场时手势层让出双指翻转与双指旋转（`if (!MDragActionBar.Visible)`）：这两条手势和四个按钮到达的是同一组动作，按在按钮上的手指不该再被读成双指轻点 —— 否则一次点击会翻两次。操作条是主路径，手势只在操作条不在场时作为回落。
+
+### 单指长按 = 右键
+
+idle 状态下单指除了拖动没有别的语义，长按是唯一空闲的动作；而双指轻点在单手操作（另一只手扶着 iPad）时做不到。
+
+`LONG_PRESS_DURATION = 0.7f`、`LONG_PRESS_MAX_MOVEMENT = 8f`。两个数都是对着拖拽调的：`ItemMouseDragHandler.dragThreshold` 序列化值只有 10 屏幕像素，容错必须比它小，否则手指微动就已经进入拖拽；时长必须长于 `TAP_MAX_DURATION = 0.35f`，否则会抢走慢速拖拽的起手。
+
+触发后到手指抬起之间用 `MInput.SetMouseSuppressed(true)` 压掉左键 —— 否则同一次触摸的抬起还会被 `ItemMouseDoubleClickHandler.OnEventRelease` 当成单击，右键菜单当场被「打开物品」顶掉。`mouseMuted` 期间双指手势整层让出（第二根手指是去点菜单的），`OnApplicationPause` / `OnApplicationFocus(false)` 都要 `ReleaseMute()`，否则长按后切走应用会让左键死掉整个会话。
+
+手指落在提示按钮或操作条上时（`MHintButton.HitTest` / `MDragActionBar.HitTest`，走 `RectTransformUtility.RectangleContainsScreenPoint`）不触发长按 —— 那是在按按钮。
 
 ## 触摸快速转移（ipa-13）
 
@@ -183,6 +211,7 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 - **`Characters/` 与 `POICards` 两条 atlas 路径在原包里就不存在**：`Characters0*` sprite 在 `sharedassets0/1.assets` 与 `resources.assets` 里零命中；`POICards` 的 12 个名字（`asteroid`/`signal`/`small_ship`/`cargo_pod`/`debris_field`/`large_ship`/`fleet`/`hospital`/`merchant`/`medical_ship`/`repair_ship`/`drug_lab_ship`）同样零命中。原版 PC 走的是 `unknownSprite` 兜底，行为一致，未做补齐。
 - **突袭（Raid）场景的对话推进**：`RaidScene.dialogueWindow` 原本只靠 `DialogueHandler` 监听 `advance_dialogue` 热键。`ipa-11` 起在窗口 handler 上挂了 `MDialogueTapAdvance`（`IPointerClickHandler`），点一下就推进；`DialogueHandler.Advance()` 抽出来与键盘共用同一份逻辑，`CanAdvanceByTap()` 在有选项待选时返回 false，避免误跳过选择。
 - **工具箱 1..9 槽只能靠拖拽**：`ToolboxHelper.HandleHotkeys()` 只读 `toolbox_slot_N` 热键，没有触摸路径；槽位本身是 `GameSlotInventory`，可以把物品拖进去。
+- **单指长按与拖拽的边界只在探针里验过**：`LONG_PRESS_MAX_MOVEMENT = 8f` 低于序列化的 `dragThreshold: 10`，理论上拖拽永远先赢，但真机上手指的抖动幅度和探针的静态坐标不是一回事，需实测。
 
 ## 版本
 
@@ -195,7 +224,8 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 
 | Release | 说明 | 大小 | sha256 |
 | --- | --- | --- | --- |
-| `ipa-13` | **当前版本**：触摸快速转移、提示面板缺字与排版、安全区、画布缩放 | 243,620,069 | `2802321b71e486fcbc75659d225a21918cd57c8fd1490a381277fc1cda6568e1` |
+| `ipa-14` | **当前版本**：提示开关改常驻按钮、拖拽操作条、单指长按出右键菜单 | 243,626,157 | `9d6c989ac681aa893195e96536a78829856174e4a880a79b4e138c1f97111f96` |
+| `ipa-13` | 触摸快速转移、提示面板缺字与排版、安全区、画布缩放 | 243,620,069 | `2802321b71e486fcbc75659d225a21918cd57c8fd1490a381277fc1cda6568e1` |
 | `ipa-12` | 修复进游戏全空白（纸窗/纸页/资源大小写）+ 双击开关提示 | 243,595,657 | `c8843c455a18e7a31c2f8ec87a4dc345d18da953e7fcc974ab995ee3990ec509` |
 | `ipa-11` | 突袭对话可点按推进 | 243,575,059 | `f82bb55ebfa75960af95f0077ccb0ac87cacf4b7d0d8e15cc080a8e4c5b84cec` |
 | `ipa-10` | 修复进游戏闪退 + 纯触屏手势 | 243,566,101 | `c51ee5975075832957b335b37b116f90bc869938f5f1130830374832222caad4` |
@@ -204,3 +234,5 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 `ipa-12` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`global-metadata.dat` 里 `MWindowAtlas` 4 次、`MWindowSpriteTable` 4 次、`MDialogueTapAdvance` 3 次、`PaperAssetCatalog` 9 次、`MGestureDriver` 4 次、`MBlit` 7 次、`MVirtualKeys` / `MKeyButton` 0 次；`Data/resources.assets` 里 `PaperAssetCatalog` 命中 1。
 
 `ipa-13` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,611,240 字节）里 `MQuickTransfer` 4 次、`MTouchHintText` 4 次、`MSafeArea` 5 次、`MCanvasTuner` 4 次、`MGestureDriver` 4 次、`nodeButtonQuickBag` / `canQuickMove` / `CanInsertToActiveContainer` 各 1 次；`Data/sharedassets0.assets` 里 `NotoSansSC` 命中 5、`NotoSansSC-VariableFont_wght Atlas 1`（第二图集页）命中 1，确认多图集随包发出。
+
+`ipa-14` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,614,868 字节）里 `MDragActionBar` 2 次、`MHintButton` 1 次、`MHintToggleButton` 2 次、`HandleSingleFinger` / `singlePressBlocked` / `mouseMuted` / `ReleaseMute` / `HitTest` / `ForceVisible` / `LONG_PRESS_DURATION` / `LONG_PRESS_MAX_MOVEMENT` 各 1 次；中文字面量 `关闭提示` / `操作提示` / `左转` / `右转` / `翻转` / `复位` / `单指长按` / `拖拽点按钮` / `一键送背包` / `右下角按钮开关本提示` 全部命中 1 次，确认新文案随包发出。
