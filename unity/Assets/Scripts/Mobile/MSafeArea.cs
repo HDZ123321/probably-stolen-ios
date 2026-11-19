@@ -42,6 +42,15 @@ public class MSafeArea : MonoBehaviour
 
 	private readonly List<Target> targets = new List<Target>();
 
+	/// <summary>
+	/// Rects registered at runtime by other components (see <see cref="Track"/>). They survive a
+	/// scene load, unlike <see cref="targets"/>: the authored list is rebuilt per scene, but a
+	/// runtime registration is made again by its owner only after the new scene is up, so dropping
+	/// it here would leave the element untracked for one frame - or for good, if the owner's own
+	/// sceneLoaded handler happens to run before this one.
+	/// </summary>
+	private readonly List<RectTransform> runtimeRects = new List<RectTransform>();
+
 	private int lastWidth = -1;
 
 	private int lastHeight = -1;
@@ -95,6 +104,24 @@ public class MSafeArea : MonoBehaviour
 	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
 		targets.Clear();
+		// Runtime registrations whose owner survived the load are still alive and still need
+		// tracking; the ones whose owner died come back as a destroyed RectTransform, which the
+		// Unity null check below drops.
+		for (int i = runtimeRects.Count - 1; i >= 0; i--)
+		{
+			RectTransform rect = runtimeRects[i];
+			if (rect == null)
+			{
+				runtimeRects.RemoveAt(i);
+				continue;
+			}
+			targets.Add(new Target
+			{
+				rect = rect,
+				origin = rect.anchoredPosition,
+				measured = false
+			});
+		}
 		lastWidth = -1;
 		lastHeight = -1;
 		Apply();
@@ -216,6 +243,37 @@ public class MSafeArea : MonoBehaviour
 			origin = component.anchoredPosition,
 			measured = false
 		});
+	}
+
+	/// <summary>
+	/// Registers a runtime-created HUD element (one that is not in the authored list built by
+	/// <see cref="BuildTargets"/>) so it also rides inside the safe area. Apply() is forced right
+	/// away because LateUpdate() only re-runs on a resolution change, and a cloned button that
+	/// appears mid-session would otherwise stay at its authored position until the next rotation.
+	/// </summary>
+	public static void Track(RectTransform rect)
+	{
+		if (instance == null || rect == null)
+		{
+			return;
+		}
+		foreach (RectTransform tracked in instance.runtimeRects)
+		{
+			if (tracked == rect)
+			{
+				return;
+			}
+		}
+		instance.runtimeRects.Add(rect);
+		instance.targets.Add(new Target
+		{
+			rect = rect,
+			origin = rect.anchoredPosition,
+			measured = false
+		});
+		instance.lastWidth = -1;
+		instance.lastHeight = -1;
+		instance.Apply();
 	}
 
 	private static Transform FindByPath(string path)

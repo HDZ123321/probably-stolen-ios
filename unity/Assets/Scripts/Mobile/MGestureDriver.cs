@@ -9,7 +9,8 @@ using UnityEngine;
 /// build expects:
 ///
 ///   idle
-///     single-finger double tap -> control_hints (toggles the tutorial hint overlay)
+///     single-finger hold 0.7s on an item or an empty slot
+///                      -> right button press + release (secondary_click)
 ///     two-finger tap   -> right button press + release (secondary_click)
 ///     two-finger drag  -> scroll wheel delta (mouseScrollDelta)
 ///     three-finger tap -> Escape (menu_back)
@@ -22,9 +23,21 @@ using UnityEngine;
 ///     two-finger drag right -> rotate_cw,  one step per ROTATE_STEP pixels
 ///     two-finger drag up/down -> scroll wheel delta (drag count)
 ///
+/// While <see cref="MDragActionBar.Visible"/> the two-finger flip and the two-finger
+/// rotation are switched off: those gestures exist to reach the same four actions the
+/// drag bar offers as buttons, and a finger resting on a button must not also be read as
+/// a two-finger tap (one tap would then flip twice). The bar is the primary path; the
+/// gestures stay as a fallback only when the bar is not on screen.
+///
 /// Everything runs in LateUpdate so every one-frame edge lives exactly one frame:
 /// the edges raised during frame N are still readable by gameplay Update() in frame
 /// N+1, and the driver clears them before raising new ones.
+///
+/// A single-finger double tap used to toggle the tutorial hint overlay here. That is
+/// gone: the same double tap is also how the game opens a trash can or a display case,
+/// so every such double tap flipped the hint panel as a side effect. The overlay now has
+/// a permanent button instead (see MHintButton), and a single finger is left entirely to
+/// the engine's own touch-to-mouse mapping.
 /// </summary>
 [DefaultExecutionOrder(32000)]
 public class MGestureDriver : MonoBehaviour
@@ -45,6 +58,23 @@ public class MGestureDriver : MonoBehaviour
 	/// unambiguous to avoid stealing either of them.
 	/// </summary>
 	private const float QUICK_HOLD_DURATION = 0.6f;
+
+	/// <summary>
+	/// How long a single finger must rest without moving before it counts as a right
+	/// click. Longer than <see cref="TAP_MAX_DURATION"/> because the same finger is also
+	/// how the game drags an item, and the drag threshold is crossed by a much smaller
+	/// movement than <see cref="LONG_PRESS_MAX_MOVEMENT"/>: a hold that fires too early
+	/// would steal the start of a slow drag.
+	/// </summary>
+	private const float LONG_PRESS_DURATION = 0.7f;
+
+	/// <summary>
+	/// How far a single finger may drift and still count as a long press. Kept below
+	/// <c>ItemMouseDragHandler.dragThreshold</c> (serialized as 10 screen pixels): once
+	/// that threshold is crossed the item is already being dragged and a right click
+	/// would land in the middle of the drag.
+	/// </summary>
+	private const float LONG_PRESS_MAX_MOVEMENT = 8f;
 
 	private static MGestureDriver instance;
 
@@ -67,8 +97,24 @@ public class MGestureDriver : MonoBehaviour
 
 	private bool threeFingerFired;
 
-	/// <summary>Set once a single-finger double tap has fired, so the pair is not counted twice.</summary>
-	private bool singleTapHandled;
+	private bool singleFingerActive;
+
+	private float singleFingerStartTime;
+
+	private Vector2 singleFingerStartPos;
+
+	/// <summary>Set once the long press has fired or been ruled out, so one touch resolves once.</summary>
+	private bool singlePressResolved;
+
+	/// <summary>
+	/// Set at touch-down when the finger landed on a UGUI button. The hint toggle and the
+	/// drag action bar are buttons: holding one of those is the player pressing it, and a
+	/// right click on top of that would open a context menu behind the button.
+	/// </summary>
+	private bool singlePressBlocked;
+
+	/// <summary>True while the long press has the left button muted, see <see cref="HandleSingleFinger"/>.</summary>
+	private bool mouseMuted;
 
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 	private static void Bootstrap()
@@ -113,39 +159,6 @@ public class MGestureDriver : MonoBehaviour
 	}
 
 	/// <summary>
-	/// A single-finger double tap toggles the tutorial hint overlay.
-	///
-	/// The PC build only exposes that overlay on the <c>control_hints</c> hotkey (O by default),
-	/// and once the player closed it there was no way back in on a touch device. Unity reports the
-	/// first touch as the mouse cursor plus the left button, and it already runs its own tap
-	/// detection (movement and interval thresholds included), so <c>tapCount</c> on the primary
-	/// touch is exactly what a double click means here. Injecting the bound key keeps
-	/// <c>StoreUIManager.ToggleControlHintOverlay</c> as the single source of truth.
-	/// </summary>
-	private void HandleSingleFinger()
-	{
-		if (Input.touchCount != 1)
-		{
-			if (Input.touchCount == 0)
-			{
-				singleTapHandled = false;
-			}
-			return;
-		}
-		Touch touch = Input.GetTouch(0);
-		if (touch.phase != TouchPhase.Began)
-		{
-			return;
-		}
-		if (singleTapHandled || touch.tapCount < 2)
-		{
-			return;
-		}
-		singleTapHandled = true;
-		MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.CONTROL_HINTS));
-	}
-
-	/// <summary>
 	/// True while the player is holding an item: Unity reports the first touch as the
 	/// left mouse button, so this also covers the touch case.
 	/// </summary>
@@ -161,6 +174,7 @@ public class MGestureDriver : MonoBehaviour
 	{
 		if (paused)
 		{
+			ReleaseMute();
 			MInput.ReleaseAllVirtual();
 			ResetGestures();
 		}
@@ -170,13 +184,107 @@ public class MGestureDriver : MonoBehaviour
 	{
 		if (!focused)
 		{
+			ReleaseMute();
 			MInput.ReleaseAllVirtual();
 			ResetGestures();
 		}
 	}
 
+	/// <summary>
+	/// Gives the left button back after a long press muted it. Called when the finger lifts
+	/// and when the app loses focus: without the focus path a long press followed by a
+	/// switch away from the game would leave the left button dead for the rest of the session.
+	/// </summary>
+	private void ReleaseMute()
+	{
+		if (mouseMuted)
+		{
+			mouseMuted = false;
+			MInput.SetMouseSuppressed(value: false);
+		}
+	}
+
+	/// <summary>
+	/// Turns a single finger resting in place into a right click.
+	///
+	/// The same finger is also how the game drags an item, so this only fires while
+	/// nothing is being dragged and the finger has stayed inside
+	/// <see cref="LONG_PRESS_MAX_MOVEMENT"/> — well under the drag threshold, so a drag
+	/// always wins the race. Once it fires, the left button is muted until the finger
+	/// lifts: without that the same touch would also be read as a left click on release,
+	/// and the context menu would be replaced by "open this item" in the same gesture.
+	/// </summary>
+	private void HandleSingleFinger()
+	{
+		int touchCount = Input.touchCount;
+		if (touchCount != 1)
+		{
+			if (touchCount == 0)
+			{
+				singleFingerActive = false;
+				singlePressResolved = false;
+				singlePressBlocked = false;
+				// 抬起这一帧的 Update 已经跑过了（本类是 32000 号，Update 之后），
+				// 所以现在恢复左键不会把同一次触摸的抬起漏成一次点击。
+				ReleaseMute();
+			}
+			else
+			{
+				// A second finger arrived: this touch is no longer a long press.
+				singleFingerActive = false;
+				singlePressResolved = true;
+			}
+			return;
+		}
+		Touch touch = Input.GetTouch(0);
+		if (touch.phase == TouchPhase.Began)
+		{
+			singleFingerActive = true;
+			singlePressResolved = false;
+			singleFingerStartTime = Time.unscaledTime;
+			singleFingerStartPos = touch.position;
+			// 手指落在按钮上就是在按按钮，不能再顺手开一个右键菜单出来。
+			singlePressBlocked = MDragActionBar.HitTest(touch.position) || MHintButton.HitTest(touch.position);
+			return;
+		}
+		if (!singleFingerActive || singlePressResolved)
+		{
+			return;
+		}
+		if (ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem)
+		{
+			singlePressResolved = true;
+			return;
+		}
+		Vector2 vector = touch.position - singleFingerStartPos;
+		if (vector.sqrMagnitude > LONG_PRESS_MAX_MOVEMENT * LONG_PRESS_MAX_MOVEMENT)
+		{
+			singlePressResolved = true;
+			return;
+		}
+		if (singlePressBlocked || touch.phase == TouchPhase.Canceled)
+		{
+			singlePressResolved = true;
+			return;
+		}
+		if (Time.unscaledTime - singleFingerStartTime < LONG_PRESS_DURATION)
+		{
+			return;
+		}
+		singlePressResolved = true;
+		MInput.SetRightButton(held: false, down: true, up: true);
+		MInput.SetMouseSuppressed(value: true);
+		mouseMuted = true;
+	}
+
 	private void HandleTwoFinger()
 	{
+		// 长按刚开过右键菜单、左键还压着的时候，第二根手指是去点菜单的。
+		// 这里整段让开，否则一次点击会再开一个菜单出来。
+		if (mouseMuted)
+		{
+			return;
+		}
 		Vector2 vector = (Input.GetTouch(0).position + Input.GetTouch(1).position) * 0.5f;
 		if (!twoFingerActive)
 		{
@@ -205,7 +313,11 @@ public class MGestureDriver : MonoBehaviour
 		}
 		if (ItemHeld)
 		{
-			HandleDragRotate(vector2.x);
+			// 操作条在屏幕上时，那第二根手指可能正按在「左转/右转」按钮上，不能同时算旋转。
+			if (!MDragActionBar.Visible)
+			{
+				HandleDragRotate(vector2.x);
+			}
 			MInput.AddGestureScroll(new Vector2(0f, vector2.y * SCROLL_SCALE));
 			return;
 		}
@@ -257,11 +369,16 @@ public class MGestureDriver : MonoBehaviour
 		{
 			bool flag = Time.unscaledTime - twoFingerStartTime <= TAP_MAX_DURATION;
 			bool flag2 = twoFingerTotalScroll <= TAP_MAX_MOVEMENT;
-			if (flag && flag2)
+			// mouseMuted 说明这一轮是长按开的菜单，抬起不能再补一次右键。
+			if (flag && flag2 && !mouseMuted)
 			{
 				if (ItemHeld)
 				{
-					MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.FLIP_ITEM));
+					// 操作条在屏幕上时让出：一次点击不该既按到按钮又翻一次物品。
+					if (!MDragActionBar.Visible)
+					{
+						MInput.TapVirtual(KeyBindHelper.Get(KeyBindHelper.FLIP_ITEM));
+					}
 				}
 				else
 				{

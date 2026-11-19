@@ -81,11 +81,11 @@ public class MTouchHintText : MonoBehaviour
 	{
 		"单指拖动",
 		"单指双击",
-		"双指轻点",
+		"单指长按",
 		"双指拖动",
-		"拖拽双指滑",
-		"拖拽双指点",
-		"拖拽三指点",
+		"拖拽点按钮",
+		"拖拽双指长按",
+		"拖拽三指轻点",
 		"三指轻点"
 	};
 
@@ -93,10 +93,10 @@ public class MTouchHintText : MonoBehaviour
 	{
 		"Drag",
 		"Double tap",
-		"Two-finger tap",
+		"Long press",
 		"Two-finger drag",
-		"Drag + swipe",
-		"Drag + 2-tap",
+		"Drag + button",
+		"Drag + 2-hold",
 		"Drag + 3-tap",
 		"Three-finger tap"
 	};
@@ -107,8 +107,8 @@ public class MTouchHintText : MonoBehaviour
 		"使用 / 打开",
 		"右键菜单",
 		"滑动列表",
-		"旋转物品",
-		"翻转物品",
+		"旋转 / 翻转",
+		"一键送背包",
 		"重置朝向",
 		"关闭界面 / 主菜单"
 	};
@@ -119,8 +119,8 @@ public class MTouchHintText : MonoBehaviour
 		"Use / open",
 		"Context menu",
 		"Scroll list",
-		"Rotate item",
-		"Flip item",
+		"Rotate / flip",
+		"Quick transfer",
 		"Reset rotation",
 		"Close UI / Menu"
 	};
@@ -260,8 +260,8 @@ public class MTouchHintText : MonoBehaviour
 			return;
 		}
 		SetText(label, zh
-			? "双击画面开关本提示"
-			: "Double-tap to toggle this hint");
+			? "右下角按钮开关本提示"
+			: "Bottom-right button toggles this hint");
 	}
 
 	/// <summary>

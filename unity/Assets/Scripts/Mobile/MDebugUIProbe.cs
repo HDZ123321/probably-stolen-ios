@@ -18,6 +18,7 @@ public sealed class MDebugUIProbe : MonoBehaviour
 	private const string DumpFlag = "-mdumpui";
 	private const string OpenWantedFlag = "-mopenwanted";
 	private const string TestQuickFlag = "-mtestquick";
+	private const string TestDragBarFlag = "-mtestdragbar";
 	private const float DefaultDelay = 6f;
 
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -31,7 +32,8 @@ public sealed class MDebugUIProbe : MonoBehaviour
 		}
 		bool openWanted = HasFlag(OpenWantedFlag);
 		bool testQuick = HasFlag(TestQuickFlag);
-		if (!dump && points.Count == 0 && !openWanted && !testQuick)
+		bool testDragBar = HasFlag(TestDragBarFlag);
+		if (!dump && points.Count == 0 && !openWanted && !testQuick && !testDragBar)
 		{
 			return;
 		}
@@ -42,12 +44,14 @@ public sealed class MDebugUIProbe : MonoBehaviour
 		probe.dumpAll = dump;
 		probe.openWanted = openWanted;
 		probe.testQuick = testQuick;
+		probe.testDragBar = testDragBar;
 	}
 
 	private List<Vector2> probePoints;
 	private bool dumpAll;
 	private bool openWanted;
 	private bool testQuick;
+	private bool testDragBar;
 
 	private void Start()
 	{
@@ -63,6 +67,13 @@ public sealed class MDebugUIProbe : MonoBehaviour
 			yield return StartCoroutine(OpenWanted());
 		}
 		DumpCameras();
+		if (testDragBar)
+		{
+			// 操作条只在拖拽时出现，静态截图抓不到，这里让它常显一次。
+			MDragActionBar.ForceVisible = true;
+			UnityEngine.Debug.Log("[MDebugUIProbe] dragbar: forced visible");
+			yield return new WaitForSecondsRealtime(1f);
+		}
 		if (testQuick)
 		{
 			TestQuickMove();
