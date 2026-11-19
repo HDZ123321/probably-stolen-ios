@@ -16,7 +16,7 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 3c5a508881761f1468d35c7db3622822, type: 2}
   materialHashCode: -1263802457
   m_Version: 1.1.0
-  m_SourceFontFileGUID: 6725f26d9a0411a449cfd0cbaaf5fda2
+  m_SourceFontFileGUID: af694044f1250cd4eb6ec55f35f87d4f
   m_SourceFontFile: {fileID: 12800000, guid: af694044f1250cd4eb6ec55f35f87d4f, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
@@ -1912,7 +1912,7 @@ MonoBehaviour:
   m_AtlasTextures:
   - {fileID: 2800000, guid: 651ff1665bac41143bd04476c08a26e6, type: 3}
   m_AtlasTextureIndex: 0
-  m_IsMultiAtlasTexturesEnabled: 1
+  m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0
   m_UsedGlyphRects:
   - m_X: 0

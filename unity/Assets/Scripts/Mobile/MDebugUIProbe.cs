@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +17,7 @@ public sealed class MDebugUIProbe : MonoBehaviour
 	private const string DelayFlag = "-mprobeui-delay";
 	private const string DumpFlag = "-mdumpui";
 	private const string OpenWantedFlag = "-mopenwanted";
+	private const string TestQuickFlag = "-mtestquick";
 	private const float DefaultDelay = 6f;
 
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -27,7 +30,8 @@ public sealed class MDebugUIProbe : MonoBehaviour
 			points = new List<Vector2>();
 		}
 		bool openWanted = HasFlag(OpenWantedFlag);
-		if (!dump && points.Count == 0 && !openWanted)
+		bool testQuick = HasFlag(TestQuickFlag);
+		if (!dump && points.Count == 0 && !openWanted && !testQuick)
 		{
 			return;
 		}
@@ -37,11 +41,13 @@ public sealed class MDebugUIProbe : MonoBehaviour
 		probe.probePoints = points;
 		probe.dumpAll = dump;
 		probe.openWanted = openWanted;
+		probe.testQuick = testQuick;
 	}
 
 	private List<Vector2> probePoints;
 	private bool dumpAll;
 	private bool openWanted;
+	private bool testQuick;
 
 	private void Start()
 	{
@@ -57,6 +63,10 @@ public sealed class MDebugUIProbe : MonoBehaviour
 			yield return StartCoroutine(OpenWanted());
 		}
 		DumpCameras();
+		if (testQuick)
+		{
+			TestQuickMove();
+		}
 		string shotPath = ReadString("-mshot", null);
 		if (!string.IsNullOrEmpty(shotPath))
 		{
@@ -79,12 +89,229 @@ public sealed class MDebugUIProbe : MonoBehaviour
 		}
 		if (dumpAll)
 		{
+			DumpFonts();
 			DumpRenderHandler();
 			DumpAllGraphics();
 		}
 		for (int p = 0; p < probePoints.Count; p++)
 		{
 			ProbePoint(p, probePoints[p]);
+		}
+	}
+
+	/// <summary>
+	/// -mtestquick: drives the touch quick-move without any pointer input.
+	///
+	/// The context menu is built lazily by a right click, so no screenshot ever contains
+	/// it and the extra touch-only rows cannot be checked by eye. This dumps the menu
+	/// button set straight off the live grid, then finds a movable item in the emporium
+	/// inventories and runs all three transfers, so the destination chains report
+	/// themselves in the log.
+	///
+	/// The drag long-press path still needs real two-finger input and is not covered here.
+	/// </summary>
+	private void TestQuickMove()
+	{
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: --- begin --- touchPlatform=" + MPortSettings.IsTouchPlatform);
+		ItemContextHandler context = ItemContextHandler.current;
+		if (context == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: ItemContextHandler.current = null");
+		}
+		else
+		{
+			DumpContextButtons(context);
+		}
+		EmporiumEntry entry = EmporiumEntry.Instance;
+		if (entry == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: EmporiumEntry.Instance = null");
+			return;
+		}
+		GameItem item = FirstMovable(entry.invElement, "invElement");
+		if (item == null)
+		{
+			item = FirstMovable(entry.frontInvinvElement, "frontInvinvElement");
+		}
+		if (item == null)
+		{
+			item = FirstMovable(entry.showcaseElement, "showcaseElement");
+		}
+		if (item == null)
+		{
+			item = FirstMovable(entry.backInvinvElement, "backInvinvElement");
+		}
+		if (item == null)
+		{
+			item = SpawnProbeItem(entry);
+		}
+		if (item == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: no movable item found in any emporium inventory");
+			return;
+		}
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: candidate=" + item.identifier
+			+ " type=" + item.GetType().Name
+			+ " mayTransfer=" + MQuickTransfer.MayTransfer(item));
+		DumpWindows(entry, item);
+		RunTransfer(item, MQuickTransfer.Mode.Inventory);
+		RunTransfer(item, MQuickTransfer.Mode.Showcase);
+		RunTransfer(item, MQuickTransfer.Mode.Storage);
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: --- end ---");
+	}
+
+	/// <summary>
+	/// Prints every window the transfer chains compare against, plus the window the
+	/// candidate item currently reports, so a "no-target" result can be traced to the
+	/// comparison that failed instead of guessed at.
+	/// </summary>
+	private static void DumpWindows(EmporiumEntry entry, GameItem item)
+	{
+		PixelWindow parent = (item is GameItemElement element && element.handler != null)
+			? element.handler.FindParentWindow()
+			: null;
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: item parentWindow=" + WindowName(parent));
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: invWindow=" + WindowName(entry.invWindow)
+			+ " sameAsParent=" + (entry.invWindow == parent)
+			+ " visible=" + Visible(entry.invWindow));
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: frontInvWindow=" + WindowName(entry.frontInvWindow)
+			+ " sameAsParent=" + (entry.frontInvWindow == parent)
+			+ " visible=" + Visible(entry.frontInvWindow));
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: showcaseWindow=" + WindowName(entry.showcaseWindow)
+			+ " sameAsParent=" + (entry.showcaseWindow == parent)
+			+ " visible=" + Visible(entry.showcaseWindow));
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: backInvWindow=" + WindowName(entry.backInvWindow)
+			+ " sameAsParent=" + (entry.backInvWindow == parent)
+			+ " visible=" + Visible(entry.backInvWindow));
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: afterhourWindow=" + WindowName(entry.afterhourWindow)
+			+ " sameAsParent=" + (entry.afterhourWindow == parent)
+			+ " visible=" + Visible(entry.afterhourWindow));
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: isOutside=" + (MapUIManager.Instance != null && MapUIManager.Instance.isOutside)
+			+ " owned=" + GeneralHelper.IsItemOwned(item)
+			+ " visibleWindows=" + (WindowsHandler.current != null ? WindowsHandler.current.visibleWindows.Count : -1));
+	}
+
+	private static string WindowName(PixelWindow window)
+	{
+		if (window == null)
+		{
+			return "null";
+		}
+		return window.handler != null ? window.handler.gameObject.name : "(no-handler)";
+	}
+
+	private static string Visible(PixelWindow window)
+	{
+		return window == null ? "n/a" : window.IsVisible().ToString();
+	}
+
+	private static void RunTransfer(GameItem item, MQuickTransfer.Mode mode)
+	{
+		bool moved = MQuickTransfer.Transfer(item, mode);
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: " + mode + " moved=" + moved
+			+ " lastResult=" + MQuickTransfer.lastResult
+			+ " parent=" + (item.parentInventory == null ? "null" : item.parentInventory.GetType().Name));
+	}
+
+	private static GameItem FirstMovable(GameInventory inventory, string label)
+	{
+		if (inventory == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: " + label + " = null");
+			return null;
+		}
+		List<GameItem> items = inventory.childItems;
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: " + label + " count=" + items.Count);
+		for (int i = 0; i < items.Count; i++)
+		{
+			GameItem item = items[i];
+			if (item == null)
+			{
+				continue;
+			}
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: " + label + "[" + i + "]=" + item.identifier
+				+ " type=" + item.GetType().Name + " mayRemove=" + item.MayRemove());
+			if (item is GameItemElement && item.MayRemove())
+			{
+				return item;
+			}
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// Puts one throwaway item into the front inventory so the transfer chains have
+	/// something to move. A fresh save starts with empty containers, which is why the
+	/// first run of this probe found nothing to test.
+	/// </summary>
+	private static GameItem SpawnProbeItem(EmporiumEntry entry)
+	{
+		GameInventory host = entry.frontInvinvElement;
+		if (host == null)
+		{
+			host = entry.invElement;
+		}
+		if (host == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: spawn: no host inventory");
+			return null;
+		}
+		GameItem item = ItemDirectory.CreateEmptyItem("probe_quick_move_item");
+		if (item == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: spawn: CreateEmptyItem returned null");
+			return null;
+		}
+		bool accepted = host.UncheckedAccept(item);
+		// The showcase and storage chains both gate on the item being owned, which the
+		// PC hotkeys get for free because the player only ever quick-moves their own
+		// goods. A synthetic probe item has to be marked owned or those two branches are
+		// never reached and the probe reports a false negative.
+		GeneralHelper.SetItemOwned(item, true);
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: spawn: host=" + host.GetType().Name
+			+ " accepted=" + accepted
+			+ " parent=" + (item.parentInventory == null ? "null" : item.parentInventory.GetType().Name)
+			+ " owned=" + GeneralHelper.IsItemOwned(item)
+			+ " mayRemove=" + item.MayRemove());
+		if (!accepted)
+		{
+			return null;
+		}
+		return item;
+	}
+
+	private static void DumpContextButtons(ItemContextHandler context)
+	{
+		FieldInfo gridField = typeof(ItemContextHandler).GetField("contextButtons", BindingFlags.Instance | BindingFlags.NonPublic);
+		GridPixelElement grid = gridField == null ? null : gridField.GetValue(context) as GridPixelElement;
+		if (grid == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: contextButtons field unavailable");
+			return;
+		}
+		UnityEngine.Debug.Log("[MDebugUIProbe] quick: contextButtons grid=" + grid.gridWidth + "x" + grid.gridHeight);
+		FieldInfo childField = typeof(GridPixelElement).GetField("childElements", BindingFlags.Instance | BindingFlags.NonPublic);
+		PixelElement[] children = childField == null ? null : childField.GetValue(grid) as PixelElement[];
+		if (children == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: childElements field unavailable");
+			return;
+		}
+		for (int i = 0; i < children.Length; i++)
+		{
+			RichTextElement element = children[i] as RichTextElement;
+			if (element == null || element.handler == null)
+			{
+				UnityEngine.Debug.Log("[MDebugUIProbe] quick: button[" + i + "]=empty");
+				continue;
+			}
+			GameObject go = element.handler.gameObject;
+			TreeNodeRender textNode = element.GetText();
+			string caption = (textNode == null || textNode.text == null) ? "?" : textNode.text.text;
+			UnityEngine.Debug.Log("[MDebugUIProbe] quick: button[" + i + "] name=" + go.name
+				+ " activeSelf=" + go.activeSelf
+				+ " text='" + caption + "'"
+				+ " w=" + element.widthPixels + " h=" + element.heightPixels);
 		}
 	}
 
@@ -140,6 +367,72 @@ public sealed class MDebugUIProbe : MonoBehaviour
 				+ " active=" + child.gameObject.activeSelf
 				+ " graphic=" + (childGraphic == null ? "none" : (childGraphic.GetType().Name + " enabled=" + childGraphic.enabled + " color=" + childGraphic.color.ToString("F3")))
 				+ " size=" + ((child as RectTransform) == null ? "n/a" : ((RectTransform)child).sizeDelta.ToString()));
+		}
+	}
+
+	// 字体诊断：确认目标汉字到底在不在 SDF 图集里，以及 Dynamic 补字能不能成功。
+	// 只在 -mdumpui 时跑，正常游玩无行为。
+	private void DumpFonts()
+	{
+		FontLoader loader = FontLoader.Instance;
+		if (loader == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] FONT FontLoader.Instance = null");
+			return;
+		}
+		string probe = "触摸操作滚动列表屏幕";
+		TMP_FontAsset[] assets = new TMP_FontAsset[6]
+		{
+			loader.simplifiedChineseFont, loader.notoSans, loader.westernFont,
+			loader.lubrifont, loader.simplifiedChineseHandwrittenFont, loader.japaneseFont
+		};
+		for (int i = 0; i < assets.Length; i++)
+		{
+			TMP_FontAsset asset = assets[i];
+			if (asset == null)
+			{
+				UnityEngine.Debug.Log("[MDebugUIProbe] FONT[" + i + "] null");
+				continue;
+			}
+			StringBuilder sb = new StringBuilder();
+			for (int c = 0; c < probe.Length; c++)
+			{
+				char ch = probe[c];
+				bool hasGlyph = asset.HasCharacter(ch, searchFallbacks: false, tryAddCharacter: false);
+				bool hasAfterAdd = asset.HasCharacter(ch, searchFallbacks: false, tryAddCharacter: true);
+				sb.Append(ch).Append("=").Append(hasGlyph ? "1" : "0").Append(hasAfterAdd ? "A" : "-").Append(' ');
+			}
+			UnityEngine.Debug.Log("[MDebugUIProbe] FONT[" + i + "] " + asset.name
+				+ " mode=" + asset.atlasPopulationMode
+				+ " src=" + (asset.sourceFontFile == null ? "null" : asset.sourceFontFile.name)
+				+ " atlases=" + asset.atlasTextures.Length
+				+ " glyphs=" + asset.characterTable.Count
+				+ " | " + sb.ToString().Trim());
+			for (int a = 0; a < asset.atlasTextures.Length; a++)
+			{
+				Texture2D atlas = asset.atlasTextures[a];
+				UnityEngine.Debug.Log("[MDebugUIProbe] FONT[" + i + "].atlas[" + a + "] " + (atlas == null ? "null" : atlas.name + " " + atlas.width + "x" + atlas.height));
+			}
+			for (int c = 0; c < probe.Length; c++)
+			{
+				char ch = probe[c];
+				TMP_Character character;
+				if (asset.characterLookupTable != null && asset.characterLookupTable.TryGetValue(ch, out character) && character != null)
+				{
+					TMP_GlyphValueRecord dummy = default(TMP_GlyphValueRecord);
+					UnityEngine.Debug.Log("[MDebugUIProbe] FONT[" + i + "] char '" + ch + "' U+" + ((int)ch).ToString("X4") + " glyphIndex=" + character.glyphIndex);
+					break;
+				}
+			}
+			for (int c = 0; c < probe.Length; c++)
+			{
+				char ch = probe[c];
+				if (asset.HasCharacter(ch, searchFallbacks: false, tryAddCharacter: false))
+				{
+					UnityEngine.Debug.Log("[MDebugUIProbe] FONT[" + i + "] firstPresent='" + ch + "' material=" + (asset.material == null ? "null" : (asset.material.name + " tex=" + (asset.material.mainTexture == null ? "null" : asset.material.mainTexture.name))));
+					break;
+				}
+			}
 		}
 	}
 
@@ -205,7 +498,7 @@ public sealed class MDebugUIProbe : MonoBehaviour
 			UnityEngine.Debug.Log("[MDebugUIProbe] G " + Mathf.RoundToInt(min.x) + "," + Mathf.RoundToInt(min.y) + " " + Mathf.RoundToInt(max.x - min.x) + "x" + Mathf.RoundToInt(max.y - min.y)
 				+ " | " + Path(rect) + " | " + graphic.GetType().Name + " color=" + graphic.color.ToString("F3")
 				+ " sprite=" + sprite + " canvas=" + canvas.name + " order=" + canvas.sortingOrder + " depth=" + rect.GetSiblingIndex()
-				+ " win=" + WindowOf(graphic));
+				+ " win=" + WindowOf(graphic) + TextOf(graphic));
 		}
 	}
 
@@ -307,6 +600,26 @@ public sealed class MDebugUIProbe : MonoBehaviour
 			parent = parent.parent;
 		}
 		return sb.ToString();
+	}
+
+	/// <summary>
+	/// 文本类 Graphic 的补充信息：内容和实际排版宽度。
+	/// 标题被裁成只剩一个字时，靠这一行分辨是「文案没写进去」还是「Rect 太窄」。
+	/// </summary>
+	private static string TextOf(Graphic graphic)
+	{
+		TextMeshProUGUI label = graphic as TextMeshProUGUI;
+		if (label == null)
+		{
+			return string.Empty;
+		}
+		RectTransform rect = label.rectTransform;
+		return " text='" + label.text + "' font=" + (label.font == null ? "null" : label.font.name)
+			+ " size=" + label.fontSize.ToString("F1") + " autoSize=" + label.enableAutoSizing
+			+ " fsMin=" + label.fontSizeMin.ToString("F1") + " fsMax=" + label.fontSizeMax.ToString("F1")
+			+ " scale=" + rect.localScale.x.ToString("F2")
+			+ " preferredW=" + label.preferredWidth.ToString("F1") + " rectW=" + rect.rect.width.ToString("F1")
+			+ " sizeDelta=" + rect.sizeDelta.x.ToString("F1");
 	}
 
 	private static bool HasFlag(string flag)

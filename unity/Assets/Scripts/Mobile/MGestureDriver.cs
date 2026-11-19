@@ -17,6 +17,7 @@ using UnityEngine;
 ///   while an item is being dragged (left button held)
 ///     two-finger tap        -> flip_item
 ///     three-finger tap      -> reset_orientation
+///     two-finger hold 0.6s  -> quick_move_inventory (touch stand-in for Ctrl + click)
 ///     two-finger drag left  -> rotate_ccw, one step per ROTATE_STEP pixels
 ///     two-finger drag right -> rotate_cw,  one step per ROTATE_STEP pixels
 ///     two-finger drag up/down -> scroll wheel delta (drag count)
@@ -37,6 +38,14 @@ public class MGestureDriver : MonoBehaviour
 	/// <summary>Horizontal two-finger travel per rotation step while dragging.</summary>
 	private const float ROTATE_STEP = 55f;
 
+	/// <summary>
+	/// How long two fingers must rest on a dragged item before the touch quick-move
+	/// fires. Deliberately longer than <see cref="TAP_MAX_DURATION"/>: a two-finger tap
+	/// already means flip, and a two-finger drag means rotate, so the hold has to be
+	/// unambiguous to avoid stealing either of them.
+	/// </summary>
+	private const float QUICK_HOLD_DURATION = 0.6f;
+
 	private static MGestureDriver instance;
 
 	private bool twoFingerActive;
@@ -48,6 +57,9 @@ public class MGestureDriver : MonoBehaviour
 	private float twoFingerTotalScroll;
 
 	private float rotateAccumulator;
+
+	/// <summary>Set once the drag hold has fired, so one hold moves the item only once.</summary>
+	private bool quickHoldFired;
 
 	private bool threeFingerActive;
 
@@ -173,6 +185,7 @@ public class MGestureDriver : MonoBehaviour
 			twoFingerLastCentroid = vector;
 			twoFingerTotalScroll = 0f;
 			rotateAccumulator = 0f;
+			quickHoldFired = false;
 			return;
 		}
 		Vector2 vector2 = vector - twoFingerLastCentroid;
@@ -181,6 +194,13 @@ public class MGestureDriver : MonoBehaviour
 		twoFingerTotalScroll += Mathf.Abs(num);
 		if (twoFingerTotalScroll <= TAP_MAX_MOVEMENT)
 		{
+			// Still within tap tolerance: this may be a tap (flip) or, if it lasts,
+			// the quick-move hold. Both are decided from the same stationary window.
+			if (ItemHeld && !quickHoldFired && Time.unscaledTime - twoFingerStartTime >= QUICK_HOLD_DURATION)
+			{
+				quickHoldFired = true;
+				MQuickTransfer.Transfer(MQuickTransfer.Mode.Inventory);
+			}
 			return;
 		}
 		if (ItemHeld)
@@ -251,6 +271,7 @@ public class MGestureDriver : MonoBehaviour
 			twoFingerActive = false;
 			twoFingerTotalScroll = 0f;
 			rotateAccumulator = 0f;
+			quickHoldFired = false;
 		}
 		threeFingerActive = false;
 		threeFingerFired = false;

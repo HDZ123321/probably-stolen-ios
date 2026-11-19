@@ -55,6 +55,19 @@ public class ItemContextHandler : EmptyActionHandler
 
 	private RichTextElement buttonPin;
 
+	/// <summary>
+	/// Touch-only stand-ins for the Ctrl / Shift / Alt + click quick-move hotkeys.
+	/// Created but never attached on the desktop build, where the hotkeys still work
+	/// and the menu keeps its original length.
+	/// </summary>
+	private RichTextElement buttonQuickBag;
+
+	private RichTextElement buttonQuickShowcase;
+
+	private RichTextElement buttonQuickStorage;
+
+	private bool touchQuickMove;
+
 	private RichTextElement buttonSortBigStart;
 
 	private RichTextElement buttonSortSmallStart;
@@ -78,6 +91,8 @@ public class ItemContextHandler : EmptyActionHandler
 	private bool canUnload;
 
 	private bool canPin;
+
+	private bool canQuickMove;
 
 	private bool canSort;
 
@@ -106,7 +121,8 @@ public class ItemContextHandler : EmptyActionHandler
 		contextWindow.yPadding = 2;
 		contextWindow.handler.gameObject.name = "ContextMenuNode";
 		contextWindow.handler.gameObject.tag = "ContextMenuNode";
-		GridPixelElement gridPixelElement = (contextButtons = new GridPixelElement(1, 8));
+		touchQuickMove = MPortSettings.IsTouchPlatform;
+		GridPixelElement gridPixelElement = (contextButtons = new GridPixelElement(1, touchQuickMove ? 11 : 8));
 		buttonOpen = new RichTextElement();
 		buttonUse = new RichTextElement();
 		buttonEquip = new RichTextElement();
@@ -115,6 +131,12 @@ public class ItemContextHandler : EmptyActionHandler
 		buttonToggle = new RichTextElement();
 		buttonUnload = new RichTextElement();
 		buttonPin = new RichTextElement();
+		if (touchQuickMove)
+		{
+			buttonQuickBag = new RichTextElement();
+			buttonQuickShowcase = new RichTextElement();
+			buttonQuickStorage = new RichTextElement();
+		}
 		ResetButtonColor();
 		buttonActivate.handler.name = "nodeButtonActivate";
 		buttonOpen.handler.tag = "ContextMenuNode";
@@ -133,6 +155,15 @@ public class ItemContextHandler : EmptyActionHandler
 		buttonToggle.handler.gameObject.name = "nodeButtonToggle";
 		buttonUnload.handler.gameObject.name = "nodeButtonUnload";
 		buttonPin.handler.gameObject.name = "nodeButtonPin";
+		if (touchQuickMove)
+		{
+			buttonQuickBag.handler.gameObject.name = "nodeButtonQuickBag";
+			buttonQuickShowcase.handler.gameObject.name = "nodeButtonQuickShowcase";
+			buttonQuickStorage.handler.gameObject.name = "nodeButtonQuickStorage";
+			buttonQuickBag.handler.tag = "ContextMenuNode";
+			buttonQuickShowcase.handler.tag = "ContextMenuNode";
+			buttonQuickStorage.handler.tag = "ContextMenuNode";
+		}
 		gridPixelElement.Attach(buttonOpen);
 		gridPixelElement.Attach(buttonUse);
 		gridPixelElement.Attach(buttonEquip);
@@ -141,6 +172,12 @@ public class ItemContextHandler : EmptyActionHandler
 		gridPixelElement.Attach(buttonToggle);
 		gridPixelElement.Attach(buttonUnload);
 		gridPixelElement.Attach(buttonPin);
+		if (touchQuickMove)
+		{
+			gridPixelElement.Attach(buttonQuickBag);
+			gridPixelElement.Attach(buttonQuickShowcase);
+			gridPixelElement.Attach(buttonQuickStorage);
+		}
 		gridPixelElement.Validate();
 		contextWindow.Attach(gridPixelElement);
 		Transform[] componentsInChildren = contextWindow.handler.GetComponentsInChildren<Transform>(includeInactive: true);
@@ -205,6 +242,12 @@ public class ItemContextHandler : EmptyActionHandler
 		SetButtonColor(buttonToggle);
 		SetButtonColor(buttonUnload);
 		SetButtonColor(buttonPin);
+		if (touchQuickMove)
+		{
+			SetButtonColor(buttonQuickBag);
+			SetButtonColor(buttonQuickShowcase);
+			SetButtonColor(buttonQuickStorage);
+		}
 		ResetSortButtonColor();
 	}
 
@@ -231,6 +274,7 @@ public class ItemContextHandler : EmptyActionHandler
 			buttonConfigure.handler.gameObject.SetActive(flag);
 			canToggle = gameItem.MayToggleSlotItem() && gameItem.CanToggleSlotItem();
 			canPin = ItemPinHelper.MayPin(currentItem);
+			canQuickMove = touchQuickMove && MQuickTransfer.MayTransfer(currentItem);
 		}
 	}
 
@@ -246,6 +290,12 @@ public class ItemContextHandler : EmptyActionHandler
 			SetButtonColor(buttonToggle, selectedButton, canToggle);
 			SetButtonColor(buttonUnload, selectedButton, canUnload);
 			SetButtonColor(buttonPin, selectedButton, canPin);
+			if (touchQuickMove)
+			{
+				SetButtonColor(buttonQuickBag, selectedButton, canQuickMove);
+				SetButtonColor(buttonQuickShowcase, selectedButton, canQuickMove);
+				SetButtonColor(buttonQuickStorage, selectedButton, canQuickMove);
+			}
 		}
 	}
 
@@ -320,6 +370,12 @@ public class ItemContextHandler : EmptyActionHandler
 		if (buttonConfigure.handler.gameObject.activeSelf)
 		{
 			list.Add(buttonConfigure);
+		}
+		if (touchQuickMove)
+		{
+			list.Add(buttonQuickBag);
+			list.Add(buttonQuickShowcase);
+			list.Add(buttonQuickStorage);
 		}
 		foreach (RichTextElement item in list)
 		{
@@ -416,6 +472,18 @@ public class ItemContextHandler : EmptyActionHandler
 			string text = (ItemPinHelper.IsPinned(currentItem) ? "handler_btn_unpin" : "handler_btn_pin");
 			button.SetText(LocHelper.GetLocalizedMechanic(text), 10000, color);
 		}
+		else if (button == buttonQuickBag)
+		{
+			button.SetText(MQuickTransfer.Label(MQuickTransfer.Mode.Inventory), 10000, color);
+		}
+		else if (button == buttonQuickShowcase)
+		{
+			button.SetText(MQuickTransfer.Label(MQuickTransfer.Mode.Showcase), 10000, color);
+		}
+		else if (button == buttonQuickStorage)
+		{
+			button.SetText(MQuickTransfer.Label(MQuickTransfer.Mode.Storage), 10000, color);
+		}
 	}
 
 	private void TriggerButton(RichTextElement button)
@@ -484,6 +552,21 @@ public class ItemContextHandler : EmptyActionHandler
 			{
 				OnEventReset();
 				ItemPinHelper.TogglePinned(gameItem);
+			}
+			else if (touchQuickMove && button == buttonQuickBag && canQuickMove)
+			{
+				OnEventReset();
+				MQuickTransfer.Transfer(gameItem, MQuickTransfer.Mode.Inventory);
+			}
+			else if (touchQuickMove && button == buttonQuickShowcase && canQuickMove)
+			{
+				OnEventReset();
+				MQuickTransfer.Transfer(gameItem, MQuickTransfer.Mode.Showcase);
+			}
+			else if (touchQuickMove && button == buttonQuickStorage && canQuickMove)
+			{
+				OnEventReset();
+				MQuickTransfer.Transfer(gameItem, MQuickTransfer.Mode.Storage);
 			}
 		}
 	}

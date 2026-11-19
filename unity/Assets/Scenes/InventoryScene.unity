@@ -384602,7 +384602,7 @@ MonoBehaviour:
   - key: sec
     sprite: {fileID: 21300000, guid: 5fe7cb2e5cf3f3044ba8bbdaa7224a94, type: 2}
   - key: default
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: d3fef581b60923549b33068773652a2c, type: 2}
   - key: sawyer
     sprite: {fileID: 21300000, guid: cbab1020cf1913e479d946084a50ef9d, type: 2}
   - key: sec1
@@ -384636,13 +384636,13 @@ MonoBehaviour:
   - key: trailer_scav1
     sprite: {fileID: 21300000, guid: 986b0f439f58e874e99aab82a9ad9051, type: 2}
   - key: trailer_scav2
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 986b0f439f58e874e99aab82a9ad9051, type: 2}
   - key: trailer_scav3
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 986b0f439f58e874e99aab82a9ad9051, type: 2}
   - key: trailer_scav4
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 986b0f439f58e874e99aab82a9ad9051, type: 2}
   - key: trailer_scav5
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 986b0f439f58e874e99aab82a9ad9051, type: 2}
   - key: miner1
     sprite: {fileID: 21300000, guid: d3fef581b60923549b33068773652a2c, type: 2}
   - key: miner2
@@ -384660,7 +384660,7 @@ MonoBehaviour:
   - key: grandpa_cheng
     sprite: {fileID: 21300000, guid: 574e63e03fca0404abcec3a6b25c6a5c, type: 2}
   - key: scavElder
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 574e63e03fca0404abcec3a6b25c6a5c, type: 2}
   - key: waffle_enjoyer
     sprite: {fileID: 21300000, guid: 170d5d99d4e962740a3943ab8109fd99, type: 2}
   - key: case_enjoyer
@@ -385033,10 +385033,6 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 3094dde507378fe4eaac877317752595, type: 2}
   - key: admin
     sprite: {fileID: 21300000, guid: ea5ee10ef57d7f342b768c1a81d57b1f, type: 2}
-  - key: retired_farmer
-    sprite: {fileID: 21300000, guid: 0a562b03a4049a943859c5070e1d426c, type: 2}
-  - key: retired_farmer
-    sprite: {fileID: 21300000, guid: 0a562b03a4049a943859c5070e1d426c, type: 2}
   - key: retired_farmer
     sprite: {fileID: 21300000, guid: 0a562b03a4049a943859c5070e1d426c, type: 2}
   - key: cartel_handler

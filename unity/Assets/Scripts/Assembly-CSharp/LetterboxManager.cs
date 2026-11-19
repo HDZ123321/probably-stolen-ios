@@ -452,14 +452,19 @@ public class LetterboxManager : MonoBehaviour
 			}
 			if (value.ppc != null && value.ppc.enabled)
 			{
-				if (!flag)
+				if (!flag && !MPortSettings.IsTouchPlatform)
 				{
 					value.lastApplied = float.NaN;
 					continue;
 				}
-				Debug.Log("LetterboxManager: disabling PixelPerfectCamera on '" + key.name + "' (letterbox active)");
+				// PixelPerfectCamera derives orthographicSize from its own reference resolution,
+				// so on a panel that is not 16:9 it pins one camera to the PC framing while the
+				// plain cameras get scaled by CurrentFactor(). Switching between them would make
+				// the store jump in size. Tablet panels gain nothing from integer pixel snapping
+				// here, so the PPC is dropped and every camera goes through the same factor.
+				UnityEngine.Debug.Log("LetterboxManager: disabling PixelPerfectCamera on '" + key.name + "' (" + (flag ? "letterbox active" : "tablet build") + ")");
 				value.ppc.enabled = false;
-				value.ppcSuppressed = true;
+				value.ppcSuppressed = flag;
 				Outliner component = key.GetComponent<Outliner>();
 				if (component != null && component.enabled)
 				{

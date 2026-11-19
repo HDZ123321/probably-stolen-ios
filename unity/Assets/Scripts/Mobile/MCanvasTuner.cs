@@ -6,17 +6,20 @@ using UnityEngine.UI;
 /// <summary>
 /// Re-tunes every CanvasScaler in a loaded scene for the tablet build.
 ///
-/// The PC scenes all use ScaleWithScreenSize against 1920x1080 with matchWidthOrHeight = 0,
-/// i.e. "scale by width only". That is correct for a 16:9 monitor and wrong for a 4:3 iPad
-/// in fill mode: width-only scaling leaves the vertical layout at 1080 units while the panel
-/// offers 2048 pixels of height, so windows end up short and off-centre. Matching at 0.5
-/// splits the difference, and constant-pixel-size canvases get the width-derived factor the
-/// rest of the UI uses so the two families stay visually consistent.
+/// Every canvas has to share one scale rule or the layers drift apart. The window layer
+/// (WindowUICanvas / the floating overlay) is ConstantPixelSize with scaleFactor
+/// = gameAreaWidth / 960, so one of its units is (gameAreaWidth / 960) screen pixels. The
+/// screen layer is ScaleWithScreenSize against 1920x1080, and only matchWidthOrHeight = 0
+/// gives it exactly (gameAreaWidth / 1920) pixels per unit - the same 2:1 ratio the PC build
+/// has. Matching at 0.5 instead derives the factor from width AND height, which on a 2360x1640
+/// iPad Air 7 yields 1.366 instead of 1.229 and breaks that 2:1 ratio, so windows and HUD
+/// would grow at different rates. Width-matching also keeps the 1920-unit design width exact
+/// and simply reveals more of the store vertically, which is what fill mode is for.
 /// </summary>
 [DefaultExecutionOrder(31500)]
 public class MCanvasTuner : MonoBehaviour
 {
-	private const float TABLET_MATCH = 0.5f;
+	private const float TABLET_MATCH = 0f;
 
 	private static MCanvasTuner instance;
 
@@ -63,6 +66,12 @@ public class MCanvasTuner : MonoBehaviour
 		Apply();
 	}
 
+	private static int GameAreaWidth()
+	{
+		int width = LetterboxManager.GameAreaWidth;
+		return width > 0 ? width : Screen.width;
+	}
+
 	private void Apply()
 	{
 		lastWidth = Screen.width;
@@ -84,8 +93,10 @@ public class MCanvasTuner : MonoBehaviour
 			else if (canvasScaler.uiScaleMode == CanvasScaler.ScaleMode.ConstantPixelSize)
 			{
 				// The scene ships scaleFactor 2 for 1080p; recompute it from the real panel so
-				// these canvases track the window canvases instead of sitting at a fixed size.
-				canvasScaler.scaleFactor = MPortSettings.UIScaleFactor(Screen.width, Screen.height);
+				// these canvases keep the 2:1 ratio against the 1920-unit screen layer. Measure
+				// against the game area, not the raw panel, or a letterboxed frame would size
+				// its windows for pixels that sit behind the bars.
+				canvasScaler.scaleFactor = MPortSettings.UIScaleFactor(GameAreaWidth(), Screen.height);
 			}
 		}
 	}

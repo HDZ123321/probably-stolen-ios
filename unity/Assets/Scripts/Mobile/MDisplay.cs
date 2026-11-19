@@ -56,7 +56,10 @@ public static class MDisplay
 	private static void ApplyFrameRate()
 	{
 		QualitySettings.vSyncCount = 0;
-		Application.targetFrameRate = 60;
+		// MPortSettings.TargetFrameRate reads the panel's refresh rate and asks for 120 on
+		// ProMotion iPads, 60 everywhere else. Hard-coding 60 left ProMotion panels running
+		// at half rate for no reason; iPad Air 7 is 60 Hz so it is unaffected either way.
+		Application.targetFrameRate = MPortSettings.TargetFrameRate;
 	}
 
 	private static void ApplyQuality()
