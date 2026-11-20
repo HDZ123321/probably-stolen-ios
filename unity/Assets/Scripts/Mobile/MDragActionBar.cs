@@ -227,7 +227,15 @@ public class MDragActionBar : MonoBehaviour
 		{
 			return;
 		}
-		button.onClick.RemoveAllListeners();
+		// 模板原件是「关闭提示」按钮，它的 onClick 里有一条序列化的持久化调用
+		// （StoreUIManager.ToggleControlHintOverlay）。UnityEvent.RemoveAllListeners()
+		// 只清运行时 AddListener 进来的监听器，m_PersistentCalls 里的那条清不掉 ——
+		// 于是点一次「左转」会同时转物品和切提示面板。整个换掉事件对象才能把它摘干净。
+		// 模板原件是「关闭提示」按钮，它的 onClick 里有一条序列化的持久化调用
+		// （StoreUIManager.ToggleControlHintOverlay）。UnityEvent.RemoveAllListeners()
+		// 只清运行时 AddListener 进来的监听器，m_PersistentCalls 里那条清不掉 ——
+		// 于是点一次「左转」会同时转物品和切提示面板。整个换掉事件对象才能把它摘干净。
+		button.onClick = new Button.ButtonClickedEvent();
 		int captured = index;
 		button.onClick.AddListener(delegate
 		{

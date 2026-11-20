@@ -73,6 +73,7 @@ public sealed class MDebugUIProbe : MonoBehaviour
 			MDragActionBar.ForceVisible = true;
 			UnityEngine.Debug.Log("[MDebugUIProbe] dragbar: forced visible");
 			yield return new WaitForSecondsRealtime(1f);
+			DumpButtonClicks();
 		}
 		if (testQuick)
 		{
@@ -289,6 +290,48 @@ public sealed class MDebugUIProbe : MonoBehaviour
 			return null;
 		}
 		return item;
+	}
+
+	/// <summary>
+	/// 操作条的按钮是从 CloseOverlayButton 克隆的，而模板的 onClick 里有一条序列化的
+	/// 持久化调用（StoreUIManager.ToggleControlHintOverlay）。UnityEvent.RemoveAllListeners()
+	/// 清不掉持久化调用，所以克隆件点一下会同时转物品和切提示面板 —— 这条 dump 用来确认
+	/// 每个按钮的持久化监听器数量真的是 0。
+	/// </summary>
+	private static void DumpButtonClicks()
+	{
+		FieldInfo instanceField = typeof(MDragActionBar).GetField("instance", BindingFlags.Static | BindingFlags.NonPublic);
+		MDragActionBar bar = instanceField == null ? null : instanceField.GetValue(null) as MDragActionBar;
+		if (bar == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] dragbar: instance unavailable");
+			return;
+		}
+		FieldInfo buttonsField = typeof(MDragActionBar).GetField("buttons", BindingFlags.Instance | BindingFlags.NonPublic);
+		Button[] buttons = buttonsField == null ? null : buttonsField.GetValue(bar) as Button[];
+		if (buttons == null)
+		{
+			UnityEngine.Debug.Log("[MDebugUIProbe] dragbar: buttons field unavailable");
+			return;
+		}
+		for (int i = 0; i < buttons.Length; i++)
+		{
+			Button button = buttons[i];
+			if (button == null)
+			{
+				UnityEngine.Debug.Log("[MDebugUIProbe] dragbar: button[" + i + "]=null");
+				continue;
+			}
+			int persistent = button.onClick.GetPersistentEventCount();
+			string targets = string.Empty;
+			for (int k = 0; k < persistent; k++)
+			{
+				targets += " " + button.onClick.GetPersistentTarget(k) + "." + button.onClick.GetPersistentMethodName(k);
+			}
+			UnityEngine.Debug.Log("[MDebugUIProbe] dragbar: button[" + i + "] name=" + button.gameObject.name
+				+ " active=" + button.gameObject.activeInHierarchy
+				+ " persistent=" + persistent + targets);
+		}
 	}
 
 	private static void DumpContextButtons(ItemContextHandler context)
