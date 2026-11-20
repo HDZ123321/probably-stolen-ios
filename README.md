@@ -162,6 +162,8 @@ gh workflow run ipa-from-xcode.yml --repo HDZ123321/probably-stolen-ios --ref ma
 
 操作条在场时手势层让出双指翻转与双指旋转（`if (!MDragActionBar.Visible)`）：这两条手势和四个按钮到达的是同一组动作，按在按钮上的手指不该再被读成双指轻点 —— 否则一次点击会翻两次。操作条是主路径，手势只在操作条不在场时作为回落。
 
+按钮是从 `CloseOverlayButton` 克隆的，而那个模板的 `onClick` 里有一条**序列化保存的持久化调用**（`StoreUIManager.ToggleControlHintOverlay`）。`UnityEvent.RemoveAllListeners()` 只清运行时 `AddListener` 进来的监听器，`m_PersistentCalls` 那条不在清理范围内 —— `ipa-14` 因此带了个 bug：点「左转」会同时转物品和切提示面板。`ipa-15` 改成整个换掉事件对象（`button.onClick = new Button.ButtonClickedEvent()`），持久化调用随旧对象一起丢掉。`-mtestdragbar` 探针现在会 dump 每个按钮的 `GetPersistentEventCount()`：旧写法四个按钮都是 1，新写法都是 0。
+
 ### 单指长按 = 右键
 
 idle 状态下单指除了拖动没有别的语义，长按是唯一空闲的动作；而双指轻点在单手操作（另一只手扶着 iPad）时做不到。
@@ -224,7 +226,8 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 
 | Release | 说明 | 大小 | sha256 |
 | --- | --- | --- | --- |
-| `ipa-14` | **当前版本**：提示开关改常驻按钮、拖拽操作条、单指长按出右键菜单 | 243,626,157 | `9d6c989ac681aa893195e96536a78829856174e4a880a79b4e138c1f97111f96` |
+| `ipa-15` | **当前版本**：修操作条按钮连带切提示面板（持久化调用未清） | 243,624,883 | `807c5e15d2cb82edb15e4f825b4c1b4bfd965d8fea26ad31a4f0598cd0afb2a2` |
+| `ipa-14` | 提示开关改常驻按钮、拖拽操作条、单指长按出右键菜单 | 243,626,157 | `9d6c989ac681aa893195e96536a78829856174e4a880a79b4e138c1f97111f96` |
 | `ipa-13` | 触摸快速转移、提示面板缺字与排版、安全区、画布缩放 | 243,620,069 | `2802321b71e486fcbc75659d225a21918cd57c8fd1490a381277fc1cda6568e1` |
 | `ipa-12` | 修复进游戏全空白（纸窗/纸页/资源大小写）+ 双击开关提示 | 243,595,657 | `c8843c455a18e7a31c2f8ec87a4dc345d18da953e7fcc974ab995ee3990ec509` |
 | `ipa-11` | 突袭对话可点按推进 | 243,575,059 | `f82bb55ebfa75960af95f0077ccb0ac87cacf4b7d0d8e15cc080a8e4c5b84cec` |
@@ -236,3 +239,5 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 `ipa-13` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,611,240 字节）里 `MQuickTransfer` 4 次、`MTouchHintText` 4 次、`MSafeArea` 5 次、`MCanvasTuner` 4 次、`MGestureDriver` 4 次、`nodeButtonQuickBag` / `canQuickMove` / `CanInsertToActiveContainer` 各 1 次；`Data/sharedassets0.assets` 里 `NotoSansSC` 命中 5、`NotoSansSC-VariableFont_wght Atlas 1`（第二图集页）命中 1，确认多图集随包发出。
 
 `ipa-14` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,614,868 字节）里 `MDragActionBar` 2 次、`MHintButton` 1 次、`MHintToggleButton` 2 次、`HandleSingleFinger` / `singlePressBlocked` / `mouseMuted` / `ReleaseMute` / `HitTest` / `ForceVisible` / `LONG_PRESS_DURATION` / `LONG_PRESS_MAX_MOVEMENT` 各 1 次；中文字面量 `关闭提示` / `操作提示` / `左转` / `右转` / `翻转` / `复位` / `单指长按` / `拖拽点按钮` / `一键送背包` / `右下角按钮开关本提示` 全部命中 1 次，确认新文案随包发出。
+
+`ipa-15` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,615,432 字节）里 `MDragActionBar` 5 次、`MHintButton` 4 次、`HandleSingleFinger` 1 次、`GetPersistentEventCount` 1 次（探针那条 dump 一起进了包）；中文字面量 `左转` / `右转` / `翻转` / `复位` / `关闭提示` / `操作提示` 各命中。
