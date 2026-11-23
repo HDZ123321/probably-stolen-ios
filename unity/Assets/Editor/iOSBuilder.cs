@@ -48,6 +48,11 @@ public static class iOSBuilder
 
         ApplyPlayerSettings(bundleId, version, buildNumber);
 
+        // 正式包一律不带探针：MDebugUIProbe / MDebugAutoStart 整份在 #if UNITY_EDITOR || PS_PROBE
+        // 里，摘掉符号后它们连类都不存在，包里不会留下那一整套反射 dump 代码。
+        // 要出带探针的包走 PSProbeBuilder，那条路径会自己把符号加回去。
+        PSScriptingDefines.SetProbe(BuildTargetGroup.iOS, false);
+
         System.IO.Directory.CreateDirectory(output);
 
         BuildPlayerOptions options = new BuildPlayerOptions
@@ -126,6 +131,13 @@ public static class iOSBuilder
         PlayerSettings.allowedAutorotateToLandscapeLeft = true;
         PlayerSettings.allowedAutorotateToLandscapeRight = true;
         PlayerSettings.iOS.requiresFullScreen = true;
+
+        // 全屏横屏游戏不能留状态栏：requiresFullScreen 只约束「不许分屏」，
+        // 状态栏仍然会画在屏幕顶端，把 16:9 的黑边区挤歪、也在刘海/圆角机型的
+        // safe area 之外多出一条不可控的占位。ipa-15 的 Info.plist 里
+        // UIStatusBarHidden 是 false，就是漏了这一行。
+        PlayerSettings.statusBarHidden = true;
+        PlayerSettings.iOS.statusBarStyle = iOSStatusBarStyle.LightContent;
 
         PlayerSettings.iOS.targetOSVersionString = "12.0";
         PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPadOnly;

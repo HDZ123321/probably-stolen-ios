@@ -1,3 +1,5 @@
+// 探针只在编辑器与 PS_PROBE 构建里存在；正式包由 iOSBuilder 摘掉 PS_PROBE 符号后整段消失。
+#if UNITY_EDITOR || PS_PROBE
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -81,3 +83,4 @@ public sealed class MDebugAutoStart : MonoBehaviour
 		return fallback;
 	}
 }
+#endif

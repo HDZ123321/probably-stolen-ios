@@ -122,7 +122,7 @@ public class MHintButton : MonoBehaviour
 		{
 			return;
 		}
-		Transform transform = FindByPath(OverlayPath);
+		Transform transform = MUITree.FindByPath(OverlayPath);
 		if (transform == null)
 		{
 			return;
@@ -258,34 +258,5 @@ public class MHintButton : MonoBehaviour
 		return language == SystemLanguage.Chinese ||
 		       language == SystemLanguage.ChineseSimplified ||
 		       language == SystemLanguage.ChineseTraditional;
-	}
-
-	private static Transform FindByPath(string path)
-	{
-		string[] array = path.Split('/');
-		GameObject[] array2 = Resources.FindObjectsOfTypeAll<GameObject>();
-		foreach (GameObject gameObject in array2)
-		{
-			if (gameObject.name != array[0] || gameObject.transform.parent != null || !gameObject.scene.IsValid())
-			{
-				continue;
-			}
-			Transform transform = gameObject.transform;
-			bool flag = true;
-			for (int i = 1; i < array.Length; i++)
-			{
-				transform = transform.Find(array[i]);
-				if (transform == null)
-				{
-					flag = false;
-					break;
-				}
-			}
-			if (flag)
-			{
-				return transform;
-			}
-		}
-		return null;
 	}
 }

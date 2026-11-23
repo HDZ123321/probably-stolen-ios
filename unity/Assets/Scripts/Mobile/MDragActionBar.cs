@@ -37,11 +37,14 @@ public class MDragActionBar : MonoBehaviour
 	/// <summary>操作条出现时置位，手势层据此让出双指的翻转与旋转。</summary>
 	public static bool Visible { get; private set; }
 
+#if UNITY_EDITOR || PS_PROBE
 	/// <summary>
 	/// 仅本地排查用：置位后操作条无条件常显，好让截图里能看到它的排版。
 	/// 正常游玩永远是 false，由 <see cref="LateUpdate"/> 按拖拽状态驱动。
+	/// 只有 MDebugUIProbe 会写它，所以正式包里这个字段跟着探针一起消失。
 	/// </summary>
 	internal static bool ForceVisible;
+#endif
 
 	private static MDragActionBar instance;
 
@@ -115,7 +118,11 @@ public class MDragActionBar : MonoBehaviour
 			Build();
 			return;
 		}
+#if UNITY_EDITOR || PS_PROBE
 		bool dragging = ForceVisible || (ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem);
+#else
+		bool dragging = ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem;
+#endif
 		if (dragging == Visible)
 		{
 			return;
@@ -136,7 +143,7 @@ public class MDragActionBar : MonoBehaviour
 		{
 			return;
 		}
-		Transform transform = FindByPath(OverlayPath);
+		Transform transform = MUITree.FindByPath(OverlayPath);
 		if (transform == null)
 		{
 			return;
@@ -231,10 +238,6 @@ public class MDragActionBar : MonoBehaviour
 		// （StoreUIManager.ToggleControlHintOverlay）。UnityEvent.RemoveAllListeners()
 		// 只清运行时 AddListener 进来的监听器，m_PersistentCalls 里的那条清不掉 ——
 		// 于是点一次「左转」会同时转物品和切提示面板。整个换掉事件对象才能把它摘干净。
-		// 模板原件是「关闭提示」按钮，它的 onClick 里有一条序列化的持久化调用
-		// （StoreUIManager.ToggleControlHintOverlay）。UnityEvent.RemoveAllListeners()
-		// 只清运行时 AddListener 进来的监听器，m_PersistentCalls 里那条清不掉 ——
-		// 于是点一次「左转」会同时转物品和切提示面板。整个换掉事件对象才能把它摘干净。
 		button.onClick = new Button.ButtonClickedEvent();
 		int captured = index;
 		button.onClick.AddListener(delegate
@@ -325,32 +328,4 @@ public class MDragActionBar : MonoBehaviour
 		       language == SystemLanguage.ChineseTraditional;
 	}
 
-	private static Transform FindByPath(string path)
-	{
-		string[] array = path.Split('/');
-		GameObject[] array2 = Resources.FindObjectsOfTypeAll<GameObject>();
-		foreach (GameObject gameObject in array2)
-		{
-			if (gameObject.name != array[0] || gameObject.transform.parent != null || !gameObject.scene.IsValid())
-			{
-				continue;
-			}
-			Transform transform = gameObject.transform;
-			bool flag = true;
-			for (int i = 1; i < array.Length; i++)
-			{
-				transform = transform.Find(array[i]);
-				if (transform == null)
-				{
-					flag = false;
-					break;
-				}
-			}
-			if (flag)
-			{
-				return transform;
-			}
-		}
-		return null;
-	}
 }

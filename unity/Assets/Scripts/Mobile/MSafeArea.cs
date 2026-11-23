@@ -57,6 +57,30 @@ public class MSafeArea : MonoBehaviour
 
 	private bool hookedLayout;
 
+	/// <summary>
+	/// Set when something changed that Apply() has to react to but the change did not come from
+	/// a resolution switch. LateUpdate() is the single place that drains it, so a caller that
+	/// registers several rects in one frame (MDragActionBar clones four buttons in a row) pays
+	/// for one Apply() instead of one per registration.
+	/// </summary>
+	private bool dirty;
+
+	/// <summary>
+	/// Apply() runs on every resolution change, scene load and runtime registration, so an
+	/// unconditional dump would spam a real device's log with a line per element per call.
+	/// [Conditional] is the right tool here rather than an `if (const)`: the call site — and
+	/// with it the string concatenation — is removed by the compiler when neither symbol is
+	/// defined, so a release build pays neither the log nor the boxing. Two attributes mean
+	/// "emit the call if either symbol is present", which is exactly the editor-or-probe rule
+	/// the rest of the port layer uses.
+	/// </summary>
+	[System.Diagnostics.Conditional("UNITY_EDITOR")]
+	[System.Diagnostics.Conditional("PS_PROBE")]
+	private static void Verbose(string message)
+	{
+		UnityEngine.Debug.Log(message);
+	}
+
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 	private static void Bootstrap()
 	{
@@ -124,7 +148,7 @@ public class MSafeArea : MonoBehaviour
 		}
 		lastWidth = -1;
 		lastHeight = -1;
-		Apply();
+		dirty = true;
 	}
 
 	private void OnLayoutChanged()
@@ -135,10 +159,11 @@ public class MSafeArea : MonoBehaviour
 
 	private void LateUpdate()
 	{
-		if (Screen.width == lastWidth && Screen.height == lastHeight)
+		if (!dirty && Screen.width == lastWidth && Screen.height == lastHeight)
 		{
 			return;
 		}
+		dirty = false;
 		Apply();
 	}
 
@@ -155,7 +180,7 @@ public class MSafeArea : MonoBehaviour
 		float num2 = Mathf.Max(0f, safe.yMin);
 		float num3 = Mathf.Max(0f, (float)Screen.width - safe.xMax);
 		float num4 = Mathf.Max(0f, (float)Screen.height - safe.yMax);
-		UnityEngine.Debug.Log("[MSafeArea] panel=" + Screen.width + "x" + Screen.height + " safe=" + safe + " insets L=" + num + " B=" + num2 + " R=" + num3 + " T=" + num4);
+		Verbose("[MSafeArea] panel=" + Screen.width + "x" + Screen.height + " safe=" + safe + " insets L=" + num + " B=" + num2 + " R=" + num3 + " T=" + num4);
 		foreach (Target target in targets)
 		{
 			if (target.rect == null)
@@ -209,7 +234,7 @@ public class MSafeArea : MonoBehaviour
 		target.hugRight = Mathf.Approximately(anchorMin.x, 1f) && Mathf.Approximately(anchorMax.x, 1f);
 		target.hugBottom = Mathf.Approximately(anchorMin.y, 0f) && Mathf.Approximately(anchorMax.y, 0f);
 		target.hugTop = Mathf.Approximately(anchorMin.y, 1f) && Mathf.Approximately(anchorMax.y, 1f);
-		UnityEngine.Debug.Log("[MSafeArea] " + target.rect.name + " anchor=" + anchorMin + "-" + anchorMax + " pos=" + target.origin + " hugs L=" + target.hugLeft + " B=" + target.hugBottom + " R=" + target.hugRight + " T=" + target.hugTop + " scale=" + scaleFactor);
+		Verbose("[MSafeArea] " + target.rect.name + " anchor=" + anchorMin + "-" + anchorMax + " pos=" + target.origin + " hugs L=" + target.hugLeft + " B=" + target.hugBottom + " R=" + target.hugRight + " T=" + target.hugTop + " scale=" + scaleFactor);
 	}
 
 	private void BuildTargets()
@@ -222,12 +247,12 @@ public class MSafeArea : MonoBehaviour
 		Add("CanvasScreenLayer2/_ControlOverLay/Reputation");
 		Add("CanvasScreenLayer2/_ControlOverLay/Sleeping Bag");
 		Add("CanvasScreenLayer2/_ControlOverLay/VoiceRecorder");
-		UnityEngine.Debug.Log("[MSafeArea] tracked " + targets.Count + " HUD elements");
+		Verbose("[MSafeArea] tracked " + targets.Count + " HUD elements");
 	}
 
 	private void Add(string path)
 	{
-		Transform transform = FindByPath(path);
+		Transform transform = MUITree.FindByPath(path);
 		if (transform == null)
 		{
 			return;
@@ -247,9 +272,12 @@ public class MSafeArea : MonoBehaviour
 
 	/// <summary>
 	/// Registers a runtime-created HUD element (one that is not in the authored list built by
-	/// <see cref="BuildTargets"/>) so it also rides inside the safe area. Apply() is forced right
-	/// away because LateUpdate() only re-runs on a resolution change, and a cloned button that
-	/// appears mid-session would otherwise stay at its authored position until the next rotation.
+	/// <see cref="BuildTargets"/>) so it also rides inside the safe area. The caller gets the
+	/// layout on the next LateUpdate() rather than inside this call: MDragActionBar clones four
+	/// buttons in one frame and MHintButton clones a fifth, and applying eagerly made that five
+	/// full re-layouts of every tracked element to reach the same end state. LateUpdate runs in
+	/// the same frame (this component's execution order is 31600, ahead of the UI ones), so the
+	/// clones are still positioned before they are ever drawn.
 	/// </summary>
 	public static void Track(RectTransform rect)
 	{
@@ -271,37 +299,6 @@ public class MSafeArea : MonoBehaviour
 			origin = rect.anchoredPosition,
 			measured = false
 		});
-		instance.lastWidth = -1;
-		instance.lastHeight = -1;
-		instance.Apply();
-	}
-
-	private static Transform FindByPath(string path)
-	{
-		string[] array = path.Split('/');
-		GameObject[] array2 = Resources.FindObjectsOfTypeAll<GameObject>();
-		foreach (GameObject gameObject in array2)
-		{
-			if (gameObject.name != array[0] || gameObject.transform.parent != null || !gameObject.scene.IsValid())
-			{
-				continue;
-			}
-			Transform transform = gameObject.transform;
-			bool flag = true;
-			for (int i = 1; i < array.Length; i++)
-			{
-				transform = transform.Find(array[i]);
-				if (transform == null)
-				{
-					flag = false;
-					break;
-				}
-			}
-			if (flag)
-			{
-				return transform;
-			}
-		}
-		return null;
+		instance.dirty = true;
 	}
 }

@@ -179,7 +179,7 @@ public class MTouchHintText : MonoBehaviour
 
 	private void Apply()
 	{
-		Transform overlay = FindByPath(OverlayPath);
+		Transform overlay = MUITree.FindByPath(OverlayPath);
 		if (overlay == null)
 		{
 			return;
@@ -591,36 +591,5 @@ public class MTouchHintText : MonoBehaviour
 		return language == SystemLanguage.Chinese ||
 		       language == SystemLanguage.ChineseSimplified ||
 		       language == SystemLanguage.ChineseTraditional;
-	}
-
-	/// <summary>
-	/// 按路径找节点，包含未激活的对象：先按名字从场景根对象逐个试，再 transform.Find 逐段下钻。
-	/// </summary>
-	private static Transform FindByPath(string path)
-	{
-		string[] segments = path.Split('/');
-		GameObject[] all = Resources.FindObjectsOfTypeAll<GameObject>();
-		for (int i = 0; i < all.Length; i++)
-		{
-			GameObject candidate = all[i];
-			if (candidate == null || candidate.name != segments[0])
-			{
-				continue;
-			}
-			if (candidate.transform.parent != null || !candidate.scene.IsValid())
-			{
-				continue;
-			}
-			Transform found = candidate.transform;
-			for (int s = 1; s < segments.Length && found != null; s++)
-			{
-				found = found.Find(segments[s]);
-			}
-			if (found != null)
-			{
-				return found;
-			}
-		}
-		return null;
 	}
 }
