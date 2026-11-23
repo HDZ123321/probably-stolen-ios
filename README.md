@@ -18,6 +18,7 @@ repo/
         MBlit.cs                无 _MainTex 时的 Blit 兜底（配 Resources/Mobile/MBlit.shader）
         MWindowAtlas.cs         用原版图集页重建 110 个 Window/ 精灵并回填 RenderHandler
         MWindowSpriteTable.cs   生成的真值表：Window 精灵的 atlas/rect/border/pivot/ppu
+        MUITree.cs              按 "A/B/C" 路径找 transform（含 inactive 与 prefab 过滤）
         MDebugAutoStart.cs      `-mautostart` 调试开关：自动进 InventoryScene 复现问题
         MDebugUIProbe.cs        `-mprobeui` / `-mdumpui` / `-mopenwanted` UI 取证开关
       Resources/Mobile/MBlit.shader   单 pass 拷贝 shader
@@ -25,6 +26,8 @@ repo/
       Resources/Window/windowuiatlas.png   补回被剥离的 WindowUIAtlas 贴图
       Resources/Items/characteratlas/arrow.png   补回 Items/characteratlas 的 arrow
       Editor/iOSBuilder.cs      CI 构建入口（PlayerSettings + BuildPipeline）
+      Editor/PSScriptingDefines.cs   PS_PROBE 符号开关（构建脚本与探针入口共用）
+      Editor/PSProbeBuilder.cs  带探针的 Windows 播放器构建入口
       link.xml                  IL2CPP 保留清单
     Packages/manifest.json      保持零 registry 包（第三方全走 Assets/Plugins）
     ProjectSettings/            iOS target / IL2CPP / 横屏锁定
@@ -200,6 +203,41 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 
 修完日志降到 57 行，`NullReferenceException` / `ArgumentException` / `was not found. Loading dummy sprite` / `Invalid pass number` 全部为 0。
 
+## 工程卫生（ipa-16）
+
+`ipa-15` 出包后逐条清掉了一批「能跑但会反噬」的东西。五类：
+
+### 探针代码不再进正式包
+
+`MDebugUIProbe.cs`（779 行）与 `MDebugAutoStart.cs` 整份包进 `#if UNITY_EDITOR || PS_PROBE`，`MDragActionBar.ForceVisible` 同步条件化（只有探针写它，正式包里字段不存在，`LateUpdate` 的 `bool dragging` 拆成两分支）。`iOSBuilder.Build()` 在 `ApplyPlayerSettings` 之后显式 `PSScriptingDefines.SetProbe(BuildTargetGroup.iOS, false)`，符号清理不再依赖「上一次谁忘了改」。
+
+排查时仍要能编出带探针的包，所以新增 `PSProbeBuilder`（菜单 `Probably Stolen/Probe/Build Windows Probe`）：进来时记住 `PS_PROBE` 是否已存在，加符号 → `BuildPipeline.BuildPlayer` → `finally` 里按进来时的状态还原。环境变量 `PS_PROBE_OUTPUT` 指输出路径，`PS_PROBE_SCENES` 覆盖场景列表。
+
+验证：`ipa-16` 的 `global-metadata.dat`（11,605,720 字节，比 `ipa-15` 少 9,712）里 `MDebugUIProbe` / `MDebugAutoStart` / `GetPersistentEventCount` / `ForceVisible` 全部 0 次；Xcode 工程 `Il2CppOutputProject/Source/il2cppOutput/` 的 440 个 `.cpp` 里 grep 同名全空（同一目录 grep `MUITree` 能命中 4 个文件，是对照组）。
+
+`Data/globalgamemanagers.assets` 里 `MDebugUIProbe` / `MDebugAutoStart` 仍各出现 2 次 —— 那是 Unity 的 MonoScript 名称表，不是类定义：`MBlit` / `MGestureDriver` 同样各 2 次，而 `iOSBuilder` / `PSScriptingDefines` / `PSProbeBuilder` 三个 Editor-only 类是 0 次（Editor 程序集根本不进播放器）。名称残留无害，IL2CPP 输出为空才是判定依据。
+
+### 状态栏
+
+`ipa-15` 的 `Info.plist` 里 `UIStatusBarHidden` 是 `false`，而 `UIRequiresFullScreen` 已经是 `true` —— 只约束了「不许分屏」，状态栏照样画在顶端，把 16:9 的黑边区挤歪，也在刘海/圆角机型的 safe area 之外多一条不可控占位。`iOSBuilder.ApplyPlayerSettings` 补了 `PlayerSettings.statusBarHidden = true` 与 `PlayerSettings.iOS.statusBarStyle = iOSStatusBarStyle.LightContent`（游戏是深色纸质界面，浅色状态栏文字在需要显示时也读得清）。
+
+### `targetDevice` 与符号落盘
+
+`iOSTargetDevice` 的枚举顺序是 `iPadOnly = 0` / `iPhoneAndiPad = 1` / `iPhoneOnly = 2`，而 2022.3 升级把 `ProjectSettings.asset` 写成了 `targetDevice: 1` —— 那不是「iPhoneOnly」，是「iPhone + iPad」。之前靠 `iOSBuilder.cs` 每次构建纠正，现在直接改成 0，`uIStatusBarHidden` / `uIStatusBarStyle` 一并落盘，工程文件本身就说实话。
+
+### `FindByPath` 收敛
+
+`MDragActionBar` / `MHintButton` / `MSafeArea` / `MTouchHintText` 各自抄了一份逐字节相同的 `FindByPath`，四份都是 `Resources.FindObjectsOfTypeAll<GameObject>()` 线性扫描 + 逐段 `transform.Find`。抽成 `MUITree.FindByPath`（`Assets/Scripts/Mobile/MUITree.cs`），四份私有实现全删。
+
+不能换 `GameObject.Find`：`CanvasScreenLayer2/_ControlOverLay` 平时是 inactive 的，`GameObject.Find` 只找 active 对象。也不能去掉 `candidate.scene.IsValid()` 过滤：`FindObjectsOfTypeAll` 会返回 `Resources/` 下的 prefab 资产，它们的 `transform.parent` 为 null，会被误判成场景根。
+
+### 安全区去抖
+
+`MSafeArea.Apply()` 原来在每次分辨率变化、每次场景加载、每次 `Track()` 注册时都全量跑一遍，且每次都 `Debug.Log` 一行。`MDragActionBar` 一帧连克隆 4 个按钮 + `MHintButton` 1 个，就是 5 次全量重排 + 5 行日志。
+
+- 日志改走 `Verbose(string)`，方法带 `[System.Diagnostics.Conditional("UNITY_EDITOR")]` 与 `[System.Diagnostics.Conditional("PS_PROBE")]` 两个 attribute。选 `[Conditional]` 而不是 `if (const bool)`：调用点连同字符串拼接整段被编译器删掉，正式包既不付 log 也不付装箱。
+- `Track()` 末尾不再 `instance.Apply()`，改成 `instance.dirty = true`；`LateUpdate()` 的早退条件加上 `!dirty`。本组件 execution order 是 31600，早于 UI 组件，`LateUpdate` 同帧执行，克隆按钮仍在首次绘制前完成定位。
+
 ## 已知限制
 
 - **`0Harmony.dll` 不能进 iOS 包**：它的 `MonoMod.Core.Interop.CoreCLR/V60/RelativeFixupPointer::FIXUP_POINTER_INDIRECTION` 是 `IntPtr` 常量字段，IL2CPP 生成元数据时报 `Cannot create a constant value for types of System.IntPtr`，与代码是否调用无关。已在 `Assets/Plugins/0Harmony.dll.meta` 里关掉 iPhone/tvOS 平台，并加 `Assets/Scripts/Mobile/HarmonyStub.cs`（`#if UNITY_IOS`，`namespace HarmonyLib` 空壳）兜住 `ModLoader` / `LoadedMod` / `ModScanner` 的编译引用。`link.xml` 里也不再保留 0Harmony。
@@ -208,7 +246,6 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 - **`Assets/Plugins/*.dll.meta`** 已把 Editor 平台打开（`enabled: 1`），否则 Unity Editor 里全库 CS0246。若 Unity 报重复定义（与内置包冲突），跑 `port/revert_plugin_metas.py` 翻回去。
 - **TMP Dynamic 图集**（`m_AtlasPopulationMode: 1` + `isReadable: 1` + `m_IsMultiAtlasTexturesEnabled: 1`）在 IL2CPP 下运行时扩字尚未真机验证。
 - **`Assets/Plugins/Assembly-CSharp-firstpass/`** 有 212 个文件缺 `.meta`（DOTween / EPOOutline / ES3Internal 源码），Unity 首次导入会自动生成。
-- **`ProjectSettings/ProjectSettings.asset` 的 `targetDevice` 被 2022.3 升级改成了 1（iPhoneOnly）**，但每次构建 `iOSBuilder.ApplyPlayerSettings` 都会重设成 `iPadOnly`，产物正确。
 - 剩余 25 个 `Hidden_PostProcessing_*` 占位 shader 零引用（两个组件已禁用），不影响运行，但会让 IL2CPP 多编几个空变体。
 - **`Characters/` 与 `POICards` 两条 atlas 路径在原包里就不存在**：`Characters0*` sprite 在 `sharedassets0/1.assets` 与 `resources.assets` 里零命中；`POICards` 的 12 个名字（`asteroid`/`signal`/`small_ship`/`cargo_pod`/`debris_field`/`large_ship`/`fleet`/`hospital`/`merchant`/`medical_ship`/`repair_ship`/`drug_lab_ship`）同样零命中。原版 PC 走的是 `unknownSprite` 兜底，行为一致，未做补齐。
 - **突袭（Raid）场景的对话推进**：`RaidScene.dialogueWindow` 原本只靠 `DialogueHandler` 监听 `advance_dialogue` 热键。`ipa-11` 起在窗口 handler 上挂了 `MDialogueTapAdvance`（`IPointerClickHandler`），点一下就推进；`DialogueHandler.Advance()` 抽出来与键盘共用同一份逻辑，`CanAdvanceByTap()` 在有选项待选时返回 false，避免误跳过选择。
@@ -226,7 +263,8 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 
 | Release | 说明 | 大小 | sha256 |
 | --- | --- | --- | --- |
-| `ipa-15` | **当前版本**：修操作条按钮连带切提示面板（持久化调用未清） | 243,624,883 | `807c5e15d2cb82edb15e4f825b4c1b4bfd965d8fea26ad31a4f0598cd0afb2a2` |
+| `ipa-16` | **当前版本**：探针不进正式包、隐藏状态栏、`targetDevice` 落盘 iPadOnly、`FindByPath` 收敛、安全区去抖 | 243,602,350 | `64b7a4edd3f066a89caa138889c2c01b42a431a9c51fc0b59fd9dc271fd4948a` |
+| `ipa-15` | 修操作条按钮连带切提示面板（持久化调用未清） | 243,624,883 | `807c5e15d2cb82edb15e4f825b4c1b4bfd965d8fea26ad31a4f0598cd0afb2a2` |
 | `ipa-14` | 提示开关改常驻按钮、拖拽操作条、单指长按出右键菜单 | 243,626,157 | `9d6c989ac681aa893195e96536a78829856174e4a880a79b4e138c1f97111f96` |
 | `ipa-13` | 触摸快速转移、提示面板缺字与排版、安全区、画布缩放 | 243,620,069 | `2802321b71e486fcbc75659d225a21918cd57c8fd1490a381277fc1cda6568e1` |
 | `ipa-12` | 修复进游戏全空白（纸窗/纸页/资源大小写）+ 双击开关提示 | 243,595,657 | `c8843c455a18e7a31c2f8ec87a4dc345d18da953e7fcc974ab995ee3990ec509` |
@@ -241,3 +279,5 @@ PC 上 `quick_move_inventory` / `quick_move_showcase` / `quick_move_storage` 是
 `ipa-14` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,614,868 字节）里 `MDragActionBar` 2 次、`MHintButton` 1 次、`MHintToggleButton` 2 次、`HandleSingleFinger` / `singlePressBlocked` / `mouseMuted` / `ReleaseMute` / `HitTest` / `ForceVisible` / `LONG_PRESS_DURATION` / `LONG_PRESS_MAX_MOVEMENT` 各 1 次；中文字面量 `关闭提示` / `操作提示` / `左转` / `右转` / `翻转` / `复位` / `单指长按` / `拖拽点按钮` / `一键送背包` / `右下角按钮开关本提示` 全部命中 1 次，确认新文案随包发出。
 
 `ipa-15` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`；`Data/Managed/Metadata/global-metadata.dat`（11,615,432 字节）里 `MDragActionBar` 5 次、`MHintButton` 4 次、`HandleSingleFinger` 1 次、`GetPersistentEventCount` 1 次（探针那条 dump 一起进了包）；中文字面量 `左转` / `右转` / `翻转` / `复位` / `关闭提示` / `操作提示` 各命中。
+
+`ipa-16` 解包校验：`CFBundleIdentifier = com.questinggoose.probablystolen`、`CFBundleShortVersionString = 0.46.0`、`CFBundleVersion = 1`、`MinimumOSVersion = 12.0`、`UIDeviceFamily = [2]`、`UIRequiresFullScreen = True`、**`UIStatusBarHidden = True`**、**`UIStatusBarStyle = UIStatusBarStyleLightContent`**、`UISupportedInterfaceOrientations = [LandscapeRight, LandscapeLeft]`、`UIRequiredDeviceCapabilities = [arm64, metal]`；`Data/Managed/Metadata/global-metadata.dat`（11,605,720 字节，比 ipa-15 少 9,712）里 **`MDebugUIProbe` / `MDebugAutoStart` / `GetPersistentEventCount` / `ForceVisible` 全部 0 次**，`MUITree` 1 次、`MDragActionBar` 2 次、`MHintButton` 1 次、`MSafeArea` 1 次；`Data/globalgamemanagers.assets` 里 `MDebugUIProbe` / `MDebugAutoStart` 各仍 2 次 —— 这是 Unity 的 MonoScript 名称表（`MBlit` / `MGestureDriver` 同样各 2 次，而 `iOSBuilder` / `PSScriptingDefines` / `PSProbeBuilder` 三个 Editor-only 类是 0 次），名称残留但没有任何类定义，`il2cppOutput` 的 440 个 `.cpp` 里 grep `MDebugUIProbe` 为空可以交叉印证。
