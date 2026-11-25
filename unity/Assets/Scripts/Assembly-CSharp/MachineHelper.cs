@@ -382,7 +382,7 @@ public class MachineHelper
 		object[] __args = new object[2];
 		__args[0] = machine;
 		__args[1] = batterySlot;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHelper), "TryDrawCyclePower", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHelper), "TryDrawCyclePower", 2, new System.Type[] { typeof(GameItem), typeof(GameSlotInventory) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -419,7 +419,7 @@ public class MachineHelper
 		object[] __args = new object[2];
 		__args[0] = machine;
 		__args[1] = moduleGrid;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHelper), "OnMachineActioned", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHelper), "OnMachineActioned", 2, new System.Type[] { typeof(GameItem), typeof(GameInventory) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
 		{
 			try

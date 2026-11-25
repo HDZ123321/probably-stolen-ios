@@ -1372,7 +1372,7 @@ public class BargainUIManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = type;
 		__args[1] = percent;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "GetBargainTooltip", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "GetBargainTooltip", 2, new System.Type[] { typeof(BargainType), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -1661,7 +1661,7 @@ public class BargainUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "OpenUI", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "OpenUI", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1731,7 +1731,7 @@ public class BargainUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "DockToTablet", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "DockToTablet", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

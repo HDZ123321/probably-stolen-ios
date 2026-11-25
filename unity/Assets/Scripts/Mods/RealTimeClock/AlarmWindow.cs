@@ -223,7 +223,7 @@ public static class AlarmWindow
 			flag = true;
 		}
 		float unscaledTime = Time.unscaledTime;
-		if (Input.GetMouseButtonDown(0) && !_loggedClick)
+		if (MInput.GetMouseButtonDown(0) && !_loggedClick)
 		{
 			_loggedClick = true;
 			object[] array = new object[10]
@@ -254,7 +254,7 @@ public static class AlarmWindow
 			array[9] = hit;
 			Debug.Log((object)string.Concat(array));
 		}
-		if (Input.GetMouseButtonDown(0) && Time.frameCount != _openedFrame && hit != AlarmArt.Hit.None)
+		if (MInput.GetMouseButtonDown(0) && Time.frameCount != _openedFrame && hit != AlarmArt.Hit.None)
 		{
 			if (Press(hit))
 			{
@@ -268,7 +268,7 @@ public static class AlarmWindow
 				_nextRepeat = unscaledTime + 0.4f;
 			}
 		}
-		if (!Input.GetMouseButton(0))
+		if (!MInput.GetMouseButton(0))
 		{
 			_held = AlarmArt.Hit.None;
 		}
@@ -344,7 +344,7 @@ public static class AlarmWindow
 		}
 		catch (Exception)
 		{
-			return Input.GetKeyDown((KeyCode)27);
+			return MInput.GetKeyDown((KeyCode)27);
 		}
 	}
 
@@ -361,7 +361,7 @@ public static class AlarmWindow
 		//IL_008b: Unknown result type (might be due to invalid IL or missing references)
 		//IL_00c2: Unknown result type (might be due to invalid IL or missing references)
 		//IL_00cd: Unknown result type (might be due to invalid IL or missing references)
-		Vector2 val = (Vector2)(Input.mousePosition);
+		Vector2 val = (Vector2)(MInput.mousePosition);
 		EventSystem current = EventSystem.current;
 		if ((Object)(object)current != (Object)null && (Object)(object)_artGo != (Object)null)
 		{

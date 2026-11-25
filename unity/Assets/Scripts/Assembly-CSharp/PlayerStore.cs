@@ -2547,7 +2547,7 @@ public class PlayerStore
 		__args[2] = isStolen;
 		__args[3] = ignorePerk;
 		__args[4] = forcedHeat;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "TryAddDirectSellingItemToTable", 5);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "TryAddDirectSellingItemToTable", 5, new System.Type[] { typeof(string), typeof(bool), typeof(bool), typeof(bool), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -2610,7 +2610,7 @@ public class PlayerStore
 		__args[2] = isStolen;
 		__args[3] = ignorePerk;
 		__args[4] = forcedHeat;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "TryAddDirectSellingItemToTable", 5);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "TryAddDirectSellingItemToTable", 5, new System.Type[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -2712,7 +2712,7 @@ public class PlayerStore
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "BuyItemFromTable", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "BuyItemFromTable", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -2751,7 +2751,7 @@ public class PlayerStore
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = item;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "BuyItem", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "BuyItem", 1, new System.Type[] { typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -2815,7 +2815,7 @@ public class PlayerStore
 		object[] __args = new object[2];
 		__args[0] = gameItem;
 		__args[1] = cost;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "OnItemBought", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "OnItemBought", 2, new System.Type[] { typeof(GameItem), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -3100,7 +3100,7 @@ public class PlayerStore
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = gameItem;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "HandleAutoNegoUIDisplay", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "HandleAutoNegoUIDisplay", 1, new System.Type[] { typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

@@ -211,7 +211,7 @@ public class GraphUtils
 		__args[0] = currentNode;
 		__args[1] = item;
 		__args[2] = amount;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GraphUtils), "TryAcceptAll", 3);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GraphUtils), "TryAcceptAll", 3, new System.Type[] { typeof(GraphNodeStorage), typeof(GameItem), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try

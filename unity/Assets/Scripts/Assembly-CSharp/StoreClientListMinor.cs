@@ -92,7 +92,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateStationEngineer", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateStationEngineer", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -140,7 +140,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateMinerMinor", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateMinerMinor", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -197,7 +197,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateNurse1", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateNurse1", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -249,7 +249,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateNurse2", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateNurse2", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -315,7 +315,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateScavWater", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateScavWater", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -379,7 +379,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateScavHaul", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateScavHaul", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -435,7 +435,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreatePatrolOfficer", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreatePatrolOfficer", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -485,7 +485,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateWounded", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateWounded", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -551,7 +551,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateUpperLevelVisitor", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateUpperLevelVisitor", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -606,7 +606,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateMinorMerc", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateMinorMerc", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -684,7 +684,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateAnnoyedEngineer", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateAnnoyedEngineer", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -771,7 +771,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateSickLowers", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateSickLowers", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -823,7 +823,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateLowerLevelElder", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateLowerLevelElder", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -990,7 +990,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateFarmerMinor", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateFarmerMinor", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -1120,7 +1120,7 @@ public class StoreClientListMinor
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateConspiracyClient", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMinor), "CreateConspiracyClient", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try

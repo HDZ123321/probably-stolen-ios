@@ -66,7 +66,7 @@ public static class ClockAlarm
 		{
 			//IL_0008: Unknown result type (might be due to invalid IL or missing references)
 			//IL_000f: Unknown result type (might be due to invalid IL or missing references)
-			if (!Enabled || (int)OpenKey == 0 || !Input.GetKeyDown(OpenKey) || !InStore())
+			if (!Enabled || (int)OpenKey == 0 || !MInput.GetKeyDown(OpenKey) || !InStore())
 			{
 				return;
 			}

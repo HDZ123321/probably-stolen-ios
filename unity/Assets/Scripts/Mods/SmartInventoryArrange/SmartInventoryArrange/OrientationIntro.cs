@@ -271,7 +271,7 @@ internal static class OrientationIntro
 		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0012: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0019: Unknown result type (might be due to invalid IL or missing references)
-		Vector3 mousePosition = Input.mousePosition;
+		Vector3 mousePosition = MInput.mousePosition;
 		return new Vector2(mousePosition.x, (float)Screen.height - mousePosition.y);
 	}
 
@@ -324,7 +324,7 @@ internal static class OrientationIntro
 							_closePressed = false;
 							return;
 						}
-						if (Input.GetMouseButtonDown(0))
+						if (MInput.GetMouseButtonDown(0))
 						{
 							_closePressed = _closeBounds.Contains(Mouse());
 							if (_closePressed)
@@ -332,11 +332,11 @@ internal static class OrientationIntro
 								_blockedPointerFrame = Time.frameCount;
 							}
 						}
-						else if (!Input.GetMouseButton(0) && !Input.GetMouseButtonUp(0))
+						else if (!MInput.GetMouseButton(0) && !MInput.GetMouseButtonUp(0))
 						{
 							_closePressed = false;
 						}
-						if (Input.GetMouseButtonUp(0) && _closePressed)
+						if (MInput.GetMouseButtonUp(0) && _closePressed)
 						{
 							bool num2 = _closeBounds.Contains(Mouse());
 							_closePressed = false;

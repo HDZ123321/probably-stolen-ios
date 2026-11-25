@@ -207,7 +207,7 @@ public sealed class Core : IMod
 			}
 			_appliedKey = toggleKey;
 		}
-		if (Input.GetKeyDown(toggleKey))
+		if (MInput.GetKeyDown(toggleKey))
 		{
 			Toggle();
 		}

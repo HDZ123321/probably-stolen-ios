@@ -108,7 +108,7 @@ public class SlotMarker
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = amount;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(SlotMarker), "TryAcceptOnce", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(SlotMarker), "TryAcceptOnce", 1, new System.Type[] { typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try

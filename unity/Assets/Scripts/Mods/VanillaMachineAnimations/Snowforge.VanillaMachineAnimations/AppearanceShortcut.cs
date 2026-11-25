@@ -225,11 +225,11 @@ internal static class AppearanceShortcut
 			CustomUIWindow settingsWindow = GetSettingsWindow();
 			if (settingsWindow != null && settingsWindow.IsVisible && capturing.Button.IsAlive && !KeyBindHelper.IsCapturing)
 			{
-				if (!Application.isFocused || captureFrame == Time.frameCount || !Input.anyKeyDown)
+				if (!Application.isFocused || captureFrame == Time.frameCount || !MInput.anyKeyDown)
 				{
 					return;
 				}
-				if (Input.GetKeyDown((KeyCode)27))
+				if (MInput.GetKeyDown((KeyCode)27))
 				{
 					CloseCapture();
 					return;
@@ -237,7 +237,7 @@ internal static class AppearanceShortcut
 				KeyCode[] keyboardKeys = KeyboardKeys;
 				foreach (KeyCode val in keyboardKeys)
 				{
-					if (Input.GetKeyDown(val))
+					if (MInput.GetKeyDown(val))
 					{
 						capturing.Set(val);
 						CloseCapture();
@@ -265,7 +265,7 @@ internal static class AppearanceShortcut
 			return;
 		}
 		ConfigEntry<bool> obj = enabled;
-		if (obj == null || !obj.Value || !Input.GetKeyDown(shortcut) || !Application.isFocused || KeyBindHelper.SuppressHotkeys)
+		if (obj == null || !obj.Value || !MInput.GetKeyDown(shortcut) || !Application.isFocused || KeyBindHelper.SuppressHotkeys)
 		{
 			return;
 		}
@@ -282,7 +282,7 @@ internal static class AppearanceShortcut
 		}
 		current.RaycastAll(new PointerEventData(current)
 		{
-			position = (Vector2)(Input.mousePosition)
+			position = (Vector2)(MInput.mousePosition)
 		}, Hits);
 		try
 		{

@@ -31,7 +31,7 @@ public class BargainButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHa
 		object[] __args = new object[2];
 		__args[0] = type;
 		__args[1] = magnitude;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainButton), "Setup", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainButton), "Setup", 2, new System.Type[] { typeof(BargainType), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -66,7 +66,7 @@ public class BargainButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHa
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = eventData;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainButton), "OnPointerEnter", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainButton), "OnPointerEnter", 1, new System.Type[] { typeof(PointerEventData) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

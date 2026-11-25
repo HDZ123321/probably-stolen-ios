@@ -363,9 +363,9 @@ public sealed class AlipayVoiceMod : IMod
 		}
 		if ((int)cycleKey >= 323 && (int)cycleKey <= 329)
 		{
-			return Input.GetMouseButtonDown((int)cycleKey - 323);
+			return MInput.GetMouseButtonDown((int)cycleKey - 323);
 		}
-		return Input.GetKeyDown(cycleKey);
+		return MInput.GetKeyDown(cycleKey);
 	}
 
 	internal static void TickHotkey()

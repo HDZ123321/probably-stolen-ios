@@ -112,7 +112,7 @@ public class RealTimeClockView : MonoBehaviour
 		if (flag)
 		{
 			ClockAlarm.ClockShownFrame = Time.frameCount;
-			if (ClockAlarm.Enabled && Input.GetMouseButtonDown(0) && ClickedOnClock())
+			if (ClockAlarm.Enabled && MInput.GetMouseButtonDown(0) && ClickedOnClock())
 			{
 				OnClockClicked(Index);
 			}
@@ -205,7 +205,7 @@ public class RealTimeClockView : MonoBehaviour
 		{
 			return false;
 		}
-		Vector3 val = main.ScreenToWorldPoint(Input.mousePosition);
+		Vector3 val = main.ScreenToWorldPoint(MInput.mousePosition);
 		Vector3 val2 = ((Component)_clock).transform.InverseTransformPoint(val);
 		int num = Mathf.FloorToInt(val2.x * 100f * 2f);
 		int num2 = Mathf.FloorToInt((0f - val2.y) * 100f * 2f);

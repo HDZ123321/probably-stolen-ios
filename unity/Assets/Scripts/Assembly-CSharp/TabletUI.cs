@@ -247,7 +247,7 @@ public static class TabletUI
 		__args[2] = y;
 		__args[3] = label;
 		__args[4] = tags;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "InfoRow", 5);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "InfoRow", 5, new System.Type[] { typeof(TabletSkin), typeof(Transform), typeof(float), typeof(string), typeof(IList<TagSpec>) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -291,7 +291,7 @@ public static class TabletUI
 		__args[2] = y;
 		__args[3] = label;
 		__args[4] = value;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "InfoLine", 5);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "InfoLine", 5, new System.Type[] { typeof(TabletSkin), typeof(Transform), typeof(float), typeof(string), typeof(string) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -371,7 +371,7 @@ public static class TabletUI
 		__args[4] = refused;
 		__args[5] = tooltip;
 		__args[6] = onClick;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "ListRow", 7);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "ListRow", 7, new System.Type[] { typeof(TabletSkin), typeof(Transform), typeof(string), typeof(string), typeof(bool), typeof(Func<string>), typeof(Action) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -420,7 +420,7 @@ public static class TabletUI
 		__args[4] = icon;
 		__args[5] = tooltip;
 		__args[6] = textColor;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "SubHeader", 7);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "SubHeader", 7, new System.Type[] { typeof(TabletSkin), typeof(Transform), typeof(string), typeof(float), typeof(Sprite), typeof(Func<string>), typeof(Color?) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -459,7 +459,7 @@ public static class TabletUI
 		__args[3] = size;
 		__args[4] = color;
 		__args[5] = alignment;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "TextRow", 6);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "TextRow", 6, new System.Type[] { typeof(TabletSkin), typeof(Transform), typeof(string), typeof(float), typeof(Color), typeof(TextAlignmentOptions) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try

@@ -826,7 +826,7 @@ public class MainMenuUIController : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MainMenuUIController), "HandleLocaleDropdown", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MainMenuUIController), "HandleLocaleDropdown", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

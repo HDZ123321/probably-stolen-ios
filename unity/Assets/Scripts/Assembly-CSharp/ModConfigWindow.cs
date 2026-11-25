@@ -88,7 +88,7 @@ public static class ModConfigWindow
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = mod;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "Open", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "Open", 1, new System.Type[] { typeof(LoadedMod) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -150,7 +150,7 @@ public static class ModConfigWindow
 		__args[0] = b;
 		__args[1] = config;
 		__args[2] = entry;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "BuildEntry", 3);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "BuildEntry", 3, new System.Type[] { typeof(CustomUIBuilder), typeof(ModConfig), typeof(ConfigEntry) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
 		{
 			try
@@ -232,7 +232,7 @@ public static class ModConfigWindow
 		object[] __args = new object[2];
 		__args[0] = entry;
 		__args[1] = element;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "ReadWidget", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "ReadWidget", 2, new System.Type[] { typeof(ConfigEntry), typeof(CustomUIElement) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -279,7 +279,7 @@ public static class ModConfigWindow
 		__args[0] = entry;
 		__args[1] = element;
 		__args[2] = value;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "WriteWidget", 3);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "WriteWidget", 3, new System.Type[] { typeof(ConfigEntry), typeof(CustomUIElement), typeof(object) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
 		{
 			try

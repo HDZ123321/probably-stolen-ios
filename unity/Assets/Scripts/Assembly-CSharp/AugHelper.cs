@@ -476,7 +476,7 @@ public class AugHelper
 		object[] __args = new object[2];
 		__args[0] = storeClient;
 		__args[1] = augTier;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(AugHelper), "SetRandomAugFaction", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(AugHelper), "SetRandomAugFaction", 2, new System.Type[] { typeof(StoreClient), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
 		{
 			try
@@ -549,7 +549,7 @@ public class AugHelper
 		object[] __args = new object[2];
 		__args[0] = storeClient;
 		__args[1] = augTier;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(AugHelper), "MakeDisguisedAug", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(AugHelper), "MakeDisguisedAug", 2, new System.Type[] { typeof(StoreClient), typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
 		{
 			try

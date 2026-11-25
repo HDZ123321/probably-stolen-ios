@@ -457,7 +457,7 @@ public class ItemMouseDragHandler : EmptyActionHandler, Cancelable
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMouseDragHandler), "StartDrag", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMouseDragHandler), "StartDrag", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -682,7 +682,7 @@ public class ItemMouseDragHandler : EmptyActionHandler, Cancelable
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = cancelled;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMouseDragHandler), "EndDrag", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMouseDragHandler), "EndDrag", 1, new System.Type[] { typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

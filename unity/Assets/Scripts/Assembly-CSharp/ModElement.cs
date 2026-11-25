@@ -48,7 +48,7 @@ public class ModElement : MonoBehaviour, IBeginDragHandler, IEventSystemHandler,
 		object[] __args = new object[2];
 		__args[0] = id;
 		__args[1] = name;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModElement), "Init", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModElement), "Init", 2, new System.Type[] { typeof(string), typeof(string) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

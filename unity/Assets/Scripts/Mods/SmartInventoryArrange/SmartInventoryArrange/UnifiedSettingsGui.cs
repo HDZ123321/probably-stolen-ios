@@ -850,17 +850,17 @@ internal sealed class UnifiedSettingsGui
 			return;
 		}
 		ReportIgnored("modifiers-mismatch", mods);
-		if (!Input.GetKey((KeyCode)27))
+		if (!MInput.GetKey((KeyCode)27))
 		{
 			_imeEscapeConsumed = false;
 		}
-		if (Input.GetKeyDown((KeyCode)27) && !OwnsSearchKeyboard)
+		if (MInput.GetKeyDown((KeyCode)27) && !OwnsSearchKeyboard)
 		{
 			_blockedCancelFrame = Time.frameCount;
 			LeaveFixedPage();
 			return;
 		}
-		if (Input.GetMouseButtonDown(0) && (!_searchFieldReady || !_searchField.Contains(Mouse())))
+		if (MInput.GetMouseButtonDown(0) && (!_searchFieldReady || !_searchField.Contains(Mouse())))
 		{
 			EndSearchInput(keepField: true);
 		}
@@ -868,7 +868,7 @@ internal sealed class UnifiedSettingsGui
 		{
 			return;
 		}
-		float y = Input.mouseScrollDelta.y;
+		float y = MInput.mouseScrollDelta.y;
 		if (y != 0f)
 		{
 			if (_chooseType)
@@ -886,13 +886,13 @@ internal sealed class UnifiedSettingsGui
 			_rulePressed = "";
 		}
 		(string, Rect, Action) tuple = _ruleHits.LastOrDefault<(string, Rect, Action)>(((string Key, Rect Rect, Action Click) h) => h.Rect.Contains(Mouse()));
-		if (Input.GetMouseButtonDown(0))
+		if (MInput.GetMouseButtonDown(0))
 		{
 			_rulePressed = tuple.Item1 ?? "";
 			_pressWidth = Screen.width;
 			_pressHeight = Screen.height;
 		}
-		if (!Input.GetMouseButtonUp(0))
+		if (!MInput.GetMouseButtonUp(0))
 		{
 			return;
 		}
@@ -1623,13 +1623,13 @@ internal sealed class UnifiedSettingsGui
 			Rect val2 = AfterScopeBounds(d.Key);
 			return val2.Contains(Mouse());
 		})?.Key);
-		if (Input.GetMouseButtonDown(0))
+		if (MInput.GetMouseButtonDown(0))
 		{
 			_afterScopePressed = text ?? "";
 			_afterScopePressWidth = Screen.width;
 			_afterScopePressHeight = Screen.height;
 		}
-		if (!Input.GetMouseButtonUp(0))
+		if (!MInput.GetMouseButtonUp(0))
 		{
 			return false;
 		}
@@ -1923,7 +1923,7 @@ internal sealed class UnifiedSettingsGui
 		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0012: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0019: Unknown result type (might be due to invalid IL or missing references)
-		Vector3 mousePosition = Input.mousePosition;
+		Vector3 mousePosition = MInput.mousePosition;
 		return new Vector2(mousePosition.x, (float)Screen.height - mousePosition.y);
 	}
 
@@ -2068,7 +2068,7 @@ internal sealed class UnifiedSettingsGui
 
 	private void UpdatePointerLifetime()
 	{
-		if (Input.GetMouseButtonDown(0))
+		if (MInput.GetMouseButtonDown(0))
 		{
 			CancelPointerPress();
 			_ownsLeftPress = PointerOverPanel;
@@ -2077,7 +2077,7 @@ internal sealed class UnifiedSettingsGui
 				_blockedPointerFrame = Time.frameCount;
 			}
 		}
-		else if (Input.GetMouseButtonUp(0))
+		else if (MInput.GetMouseButtonUp(0))
 		{
 			if (_ownsLeftPress && PointerOverPanel)
 			{
@@ -2085,7 +2085,7 @@ internal sealed class UnifiedSettingsGui
 			}
 			_ownsLeftPress = false;
 		}
-		else if (!Input.GetMouseButton(0))
+		else if (!MInput.GetMouseButton(0))
 		{
 			CancelPointerPress();
 		}
@@ -2131,13 +2131,13 @@ internal sealed class UnifiedSettingsGui
 			return false;
 		}
 		SettingsAction settingsAction = Hit(Mouse());
-		if (Input.GetMouseButtonDown(0))
+		if (MInput.GetMouseButtonDown(0))
 		{
 			_pressed = settingsAction;
 			_pressWidth = Screen.width;
 			_pressHeight = Screen.height;
 		}
-		if (!Input.GetMouseButtonUp(0))
+		if (!MInput.GetMouseButtonUp(0))
 		{
 			return false;
 		}
@@ -2184,11 +2184,11 @@ internal sealed class UnifiedSettingsGui
 		if (Model.IsOpen)
 		{
 			Rect val = Panel();
-			if (val.Contains(Mouse()) && Input.mouseScrollDelta.y != 0f)
+			if (val.Contains(Mouse()) && MInput.mouseScrollDelta.y != 0f)
 			{
 				float layoutHeight = LayoutHeight;
 				val = Panel();
-				_mainScroll = Math.Max(0f, Math.Min(Math.Max(0f, layoutHeight - val.height / MainScale), _mainScroll - Input.mouseScrollDelta.y * 40f));
+				_mainScroll = Math.Max(0f, Math.Min(Math.Max(0f, layoutHeight - val.height / MainScale), _mainScroll - MInput.mouseScrollDelta.y * 40f));
 				_pressed = SettingsAction.None;
 				_afterScopePressed = "";
 			}
@@ -2213,7 +2213,7 @@ internal sealed class UnifiedSettingsGui
 			ReportIgnored("typing", inputModifiers);
 			return;
 		}
-		if (Model.IsOpen && Input.GetKeyDown((KeyCode)27))
+		if (Model.IsOpen && MInput.GetKeyDown((KeyCode)27))
 		{
 			_blockedCancelFrame = Time.frameCount;
 			Close();
@@ -2272,7 +2272,7 @@ internal sealed class UnifiedSettingsGui
 		//IL_000b: Unknown result type (might be due to invalid IL or missing references)
 		if (key.Bound)
 		{
-			return Input.GetKeyDown(key.Key);
+			return MInput.GetKeyDown(key.Key);
 		}
 		return false;
 	}
@@ -2314,7 +2314,7 @@ internal sealed class UnifiedSettingsGui
 		KeyCode[] keys = Keys;
 		foreach (KeyCode val in keys)
 		{
-			if (Input.GetKeyDown(val))
+			if (MInput.GetKeyDown(val))
 			{
 				if ((int)val == 27)
 				{

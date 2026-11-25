@@ -651,7 +651,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = item;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItem), "TryFindOneValidInventorySlot", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItem), "TryFindOneValidInventorySlot", 1, new System.Type[] { typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -1362,7 +1362,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = requestedAmount;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItem), "GetSplitItem", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItem), "GetSplitItem", 1, new System.Type[] { typeof(int) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try

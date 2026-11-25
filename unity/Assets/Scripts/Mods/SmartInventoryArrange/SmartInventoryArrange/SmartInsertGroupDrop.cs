@@ -43,12 +43,12 @@ internal static class SmartInsertGroupDrop
 			GameItem[] array = ((IEnumerable)Selected.GetValue(__instance)).Cast<GameItem>().ToArray();
 			if (array.Length != 0 && !(bool)Precise.Invoke(null, null))
 			{
-				GameItem val = RenderHandler.RaycastElement<GameItem>((Vector2)(Input.mousePosition), (TreeNodeRender)null);
+				GameItem val = RenderHandler.RaycastElement<GameItem>((Vector2)(MInput.mousePosition), (TreeNodeRender)null);
 				if (Enumerable.Contains(array, val))
 				{
 					val = null;
 				}
-				GameInventory val2 = ((val == null) ? RenderHandler.RaycastFindParentElement<GameInventory>((Vector2)(Input.mousePosition), (TreeNodeRender)null) : null);
+				GameInventory val2 = ((val == null) ? RenderHandler.RaycastFindParentElement<GameInventory>((Vector2)(MInput.mousePosition), (TreeNodeRender)null) : null);
 				(GameItem, int)[] array2 = array.Select((GameItem i) => (i: i, unitCount: i.unitCount)).ToArray();
 				GameGridInventory val3 = (GameGridInventory)(object)((val2 is GameGridInventory) ? val2 : null);
 				if (val3 != null)

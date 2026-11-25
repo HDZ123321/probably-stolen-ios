@@ -237,7 +237,7 @@ public class ItemContextHandler : EmptyActionHandler
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "OnEventInit", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "OnEventInit", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -600,7 +600,7 @@ public class ItemContextHandler : EmptyActionHandler
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = button;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "TriggerButton", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "TriggerButton", 1, new System.Type[] { typeof(RichTextElement) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -664,7 +664,7 @@ public class ItemContextHandler : EmptyActionHandler
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = keysPressed;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "OnEventPress", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "OnEventPress", 1, new System.Type[] { typeof(ISet<KeyCode>) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -712,7 +712,7 @@ public class ItemContextHandler : EmptyActionHandler
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = mousePosition;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "TryOpenSortMenu", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "TryOpenSortMenu", 1, new System.Type[] { typeof(Vector2) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try

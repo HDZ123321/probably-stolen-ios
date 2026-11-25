@@ -265,7 +265,7 @@ public class StoreReputation
 		__args[3] = storeClient;
 		__args[4] = isPlayerSold;
 		__args[5] = gameItem;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreReputation), "OnItemTraded", 6);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreReputation), "OnItemTraded", 6, new System.Type[] { typeof(string), typeof(int), typeof(int), typeof(StoreClient), typeof(bool), typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
 		{
 			try

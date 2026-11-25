@@ -531,7 +531,7 @@ internal static class SmartInsertController
 			while (!done)
 			{
 				Check();
-				if (budget.BeginFrame(CaptureFrameClock.Delta(), dragging: false, Input.mouseScrollDelta.y != 0f))
+				if (budget.BeginFrame(CaptureFrameClock.Delta(), dragging: false, MInput.mouseScrollDelta.y != 0f))
 				{
 					long start = ((content == null) ? 0 : PageRouteTiming.Start());
 					try

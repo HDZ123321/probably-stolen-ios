@@ -152,7 +152,7 @@ public static class InventorySortHelper
 		__args[0] = inventory;
 		__args[1] = bigFirst;
 		__args[2] = fromEnd;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "Sort", 3);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "Sort", 3, new System.Type[] { typeof(GameGridInventory), typeof(bool), typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -185,7 +185,7 @@ public static class InventorySortHelper
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = inventory;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "MayUndo", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "MayUndo", 1, new System.Type[] { typeof(GameGridInventory) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -214,7 +214,7 @@ public static class InventorySortHelper
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = inventory;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "CanUndo", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "CanUndo", 1, new System.Type[] { typeof(GameGridInventory) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -250,7 +250,7 @@ public static class InventorySortHelper
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = inventory;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "Undo", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "Undo", 1, new System.Type[] { typeof(GameGridInventory) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try

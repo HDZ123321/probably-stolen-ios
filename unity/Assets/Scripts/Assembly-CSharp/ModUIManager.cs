@@ -462,7 +462,7 @@ public class ModUIManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = mod;
 		__args[1] = parent;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModUIManager), "CreateRow", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModUIManager), "CreateRow", 2, new System.Type[] { typeof(LoadedMod), typeof(Transform) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -687,7 +687,7 @@ public class ModUIManager : MonoBehaviour
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = mod;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModUIManager), "ShowMod", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModUIManager), "ShowMod", 1, new System.Type[] { typeof(LoadedMod) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

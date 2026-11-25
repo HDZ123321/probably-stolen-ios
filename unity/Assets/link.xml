@@ -46,6 +46,7 @@
   <!-- 开发者控制台：DevConsoleStripper 会反射扫描命令类型 -->
   <assembly fullname="QFSW.QC" preserve="all" />
 
-  <!-- mod 系统在 iOS 上不启用（IL2CPP 无 JIT），但 ModLoader 仍引用 Harmony 类型，
-       保留避免编译期链接失败 -->
+  <!-- mod 系统：14 个工坊 mod 已烘进 Assembly-CSharp（上面的 preserve="all" 覆盖它们），
+       patch 分发由 Assets/Scripts/Mobile/HarmonyStub.cs 的托管实现完成，不再依赖 0Harmony.dll
+       （该 dll 已改名为 0Harmony.dll.disabled，Unity 不再导入）。 -->
 </linker>

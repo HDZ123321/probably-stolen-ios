@@ -75,7 +75,7 @@ internal sealed class SettingsWindow
 	{
 		try
 		{
-			if (!Input.GetKeyDown((KeyCode)27))
+			if (!MInput.GetKeyDown((KeyCode)27))
 			{
 				return false;
 			}

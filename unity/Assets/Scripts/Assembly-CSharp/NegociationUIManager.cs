@@ -188,7 +188,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "CreateWindow", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "CreateWindow", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -255,7 +255,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OpenUI", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OpenUI", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -405,7 +405,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = storeClient;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "SectionTitle", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "SectionTitle", 1, new System.Type[] { typeof(StoreClient) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -623,7 +623,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = storeClient;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "RefreshClientHeader", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "RefreshClientHeader", 1, new System.Type[] { typeof(StoreClient) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -671,7 +671,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "RefreshBargainControl", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "RefreshBargainControl", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -794,7 +794,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = storeClient;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildSignature", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildSignature", 1, new System.Type[] { typeof(StoreClient) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -866,7 +866,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = storeClient;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "Rebuild", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "Rebuild", 1, new System.Type[] { typeof(StoreClient) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -936,7 +936,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = storeClient;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildInfoBlock", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildInfoBlock", 1, new System.Type[] { typeof(StoreClient) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -990,7 +990,7 @@ public class NegociationUIManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = storeClient;
 		__args[1] = locked;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildBuying", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildBuying", 2, new System.Type[] { typeof(StoreClient), typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -1096,7 +1096,7 @@ public class NegociationUIManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = storeClient;
 		__args[1] = locked;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildSelling", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildSelling", 2, new System.Type[] { typeof(StoreClient), typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1141,7 +1141,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OnBuyAllClick", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OnBuyAllClick", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1193,7 +1193,7 @@ public class NegociationUIManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = storeClient;
 		__args[1] = locked;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildBarter", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildBarter", 2, new System.Type[] { typeof(StoreClient), typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -1226,7 +1226,7 @@ public class NegociationUIManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = storeClient;
 		__args[1] = locked;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildInfoDealer", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildInfoDealer", 2, new System.Type[] { typeof(StoreClient), typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1302,7 +1302,7 @@ public class NegociationUIManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = storeClient;
 		__args[1] = locked;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildGunOrder", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildGunOrder", 2, new System.Type[] { typeof(StoreClient), typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1333,7 +1333,7 @@ public class NegociationUIManager : MonoBehaviour
 		__args[1] = met;
 		__args[2] = reward;
 		__args[3] = gun;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "GunRequirementRow", 4);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "GunRequirementRow", 4, new System.Type[] { typeof(GunOrderRequirement), typeof(bool), typeof(string), typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1378,7 +1378,7 @@ public class NegociationUIManager : MonoBehaviour
 		__args[0] = name;
 		__args[1] = met;
 		__args[2] = reward;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "GunRequirementRow", 3);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "GunRequirementRow", 3, new System.Type[] { typeof(string), typeof(bool), typeof(string) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1439,7 +1439,7 @@ public class NegociationUIManager : MonoBehaviour
 		__args[0] = item;
 		__args[1] = refusal;
 		__args[2] = right;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildItemRow", 3);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildItemRow", 3, new System.Type[] { typeof(GameItem), typeof(string), typeof(string) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1540,7 +1540,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "AutoSelectLoneItem", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "AutoSelectLoneItem", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1673,7 +1673,7 @@ public class NegociationUIManager : MonoBehaviour
 		__args[1] = right;
 		__args[2] = refused;
 		__args[3] = tooltip;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildExpandedRow", 4);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildExpandedRow", 4, new System.Type[] { typeof(GameItem), typeof(string), typeof(bool), typeof(Func<string>) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -1983,7 +1983,7 @@ public class NegociationUIManager : MonoBehaviour
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OpenConfirmPanel", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OpenConfirmPanel", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

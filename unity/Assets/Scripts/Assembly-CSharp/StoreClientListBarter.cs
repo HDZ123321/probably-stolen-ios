@@ -239,7 +239,7 @@ public class StoreClientListBarter
 		object __state = null;
 		object __result = null;
 		object[] __args = new object[0];
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListBarter), "CreateLowerLevelChemistBarter", 0);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListBarter), "CreateLowerLevelChemistBarter", 0, null);
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try
@@ -325,7 +325,7 @@ public class StoreClientListBarter
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = carryContraband;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListBarter), "CreateLowerLevelChemistBarter", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListBarter), "CreateLowerLevelChemistBarter", 1, new System.Type[] { typeof(bool) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try

@@ -58,7 +58,7 @@ internal static class FixedPlacementDrop
 			{
 				return;
 			}
-			Vector2 val2 = (Vector2)(Input.mousePosition);
+			Vector2 val2 = (Vector2)(MInput.mousePosition);
 			GameItem val3 = RenderHandler.RaycastElement<GameItem>(val2, val.fakeBackground);
 			GameInventory obj = ((val3 != null && (object)val3 != val) ? val3.parentInventory : RenderHandler.RaycastFindParentElement<GameInventory>(val2, val.fakeBackground));
 			GameGridInventory val4 = (GameGridInventory)(object)((obj is GameGridInventory) ? obj : null);

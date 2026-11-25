@@ -72,7 +72,7 @@ public sealed class ModManagerMod : IMod
 		{
 			yield return null;
 			KeyCode hotkey = ModManagerSettings.Hotkey;
-			if ((int)hotkey != 0 && !KeyBindHelper.IsCapturing && !StoreUIManager.IsTextFieldFocused() && Input.GetKeyDown(hotkey))
+			if ((int)hotkey != 0 && !KeyBindHelper.IsCapturing && !StoreUIManager.IsTextFieldFocused() && MInput.GetKeyDown(hotkey))
 			{
 				ModManagerPanel.Toggle();
 			}

@@ -104,7 +104,7 @@ public class ItemQuickTransferAltHandler1 : EmptyActionHandler
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = keysPressed;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemQuickTransferAltHandler1), "OnEventRelease", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemQuickTransferAltHandler1), "OnEventRelease", 1, new System.Type[] { typeof(ISet<KeyCode>) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

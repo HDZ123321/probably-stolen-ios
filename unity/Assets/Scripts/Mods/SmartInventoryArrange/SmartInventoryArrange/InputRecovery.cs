@@ -46,7 +46,7 @@ internal static class InputRecovery
 		for (int i = 0; i < keys.Length; i++)
 		{
 			var (val, inputModifier2) = keys[i];
-			if (Input.GetKey(val))
+			if (MInput.GetKey(val))
 			{
 				inputModifier |= inputModifier2;
 			}
@@ -83,11 +83,11 @@ internal static class InputRecovery
 		for (int i = 0; i < keys.Length; i++)
 		{
 			var (val, inputModifier3) = keys[i];
-			if (Input.GetKey(val))
+			if (MInput.GetKey(val))
 			{
 				inputModifier |= inputModifier3;
 			}
-			if (Input.GetKeyDown(val))
+			if (MInput.GetKeyDown(val))
 			{
 				inputModifier2 |= inputModifier3;
 			}

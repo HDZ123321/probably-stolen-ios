@@ -748,7 +748,7 @@ public class GameGridInventory : GameInventory, PixelElement
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = item;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameGridInventory), "UncheckedAccept", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameGridInventory), "UncheckedAccept", 1, new System.Type[] { typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try
@@ -807,7 +807,7 @@ public class GameGridInventory : GameInventory, PixelElement
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = item;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameGridInventory), "Expel", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameGridInventory), "Expel", 1, new System.Type[] { typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
 		{
 			try

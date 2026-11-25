@@ -113,7 +113,7 @@ public class TooltipManager : MonoBehaviour
 		object __result = null;
 		object[] __args = new object[1];
 		__args[0] = message;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TooltipManager), "SetAndShowTooltip", 1);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TooltipManager), "SetAndShowTooltip", 1, new System.Type[] { typeof(string) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try
@@ -147,7 +147,7 @@ public class TooltipManager : MonoBehaviour
 		object[] __args = new object[2];
 		__args[0] = message;
 		__args[1] = owner;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TooltipManager), "SetAndShowTooltip", 2);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TooltipManager), "SetAndShowTooltip", 2, new System.Type[] { typeof(string), typeof(Component) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
 		{
 			try

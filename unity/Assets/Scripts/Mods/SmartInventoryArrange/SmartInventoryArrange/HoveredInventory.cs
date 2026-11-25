@@ -30,7 +30,7 @@ internal static class HoveredInventory
 				List<RaycastResult> list = new List<RaycastResult>();
 				EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current)
 				{
-					position = (Vector2)(Input.mousePosition)
+					position = (Vector2)(MInput.mousePosition)
 				}, list);
 				if (list.Count != 0)
 				{

@@ -159,7 +159,7 @@ internal static class FixedPlacementController
 					{
 						throw new OperationCanceledException();
 					}
-					if (budget.BeginFrame((double)Time.unscaledDeltaTime * 1000.0, dragging: false, Input.mouseScrollDelta.y != 0f))
+					if (budget.BeginFrame((double)Time.unscaledDeltaTime * 1000.0, dragging: false, MInput.mouseScrollDelta.y != 0f))
 					{
 						try
 						{
@@ -387,7 +387,7 @@ internal static class FixedPlacementController
 					{
 						throw new OperationCanceledException();
 					}
-					if (budget.BeginFrame((double)Time.unscaledDeltaTime * 1000.0, dragging: false, Input.mouseScrollDelta.y != 0f))
+					if (budget.BeginFrame((double)Time.unscaledDeltaTime * 1000.0, dragging: false, MInput.mouseScrollDelta.y != 0f))
 					{
 						try
 						{

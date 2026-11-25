@@ -239,7 +239,7 @@ internal static class SettingsIntro
 		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0012: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0019: Unknown result type (might be due to invalid IL or missing references)
-		Vector3 mousePosition = Input.mousePosition;
+		Vector3 mousePosition = MInput.mousePosition;
 		return new Vector2(mousePosition.x, (float)Screen.height - mousePosition.y);
 	}
 
@@ -279,7 +279,7 @@ internal static class SettingsIntro
 			_pressed = false;
 			return;
 		}
-		if (Input.GetMouseButtonDown(0))
+		if (MInput.GetMouseButtonDown(0))
 		{
 			_pressed = _close.Contains(Mouse());
 			if (_pressed)
@@ -287,11 +287,11 @@ internal static class SettingsIntro
 				_blockedFrame = Time.frameCount;
 			}
 		}
-		else if (!Input.GetMouseButton(0) && !Input.GetMouseButtonUp(0))
+		else if (!MInput.GetMouseButton(0) && !MInput.GetMouseButtonUp(0))
 		{
 			_pressed = false;
 		}
-		if (Input.GetMouseButtonUp(0) && _pressed)
+		if (MInput.GetMouseButtonUp(0) && _pressed)
 		{
 			_pressed = false;
 			if (_close.Contains(Mouse()))

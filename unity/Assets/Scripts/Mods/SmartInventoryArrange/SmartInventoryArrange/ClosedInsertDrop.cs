@@ -33,7 +33,7 @@ internal static class ClosedInsertDrop
 			}
 			object? obj = FindTab.Invoke(null, new object[3]
 			{
-				(Vector2)(Input.mousePosition),
+				(Vector2)(MInput.mousePosition),
 				(dragged != null) ? dragged.fakeBackground : null,
 				(dragged is PixelElement) ? dragged : null
 			});

@@ -190,7 +190,7 @@ public class MachineHeatingPlate
 		__args[0] = containerSlot;
 		__args[1] = heatingState;
 		__args[2] = machine;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHeatingPlate), "HandleHeating", 3);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHeatingPlate), "HandleHeating", 3, new System.Type[] { typeof(GameSlotInventory), typeof(int), typeof(GameItem) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
 		{
 			try

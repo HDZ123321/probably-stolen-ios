@@ -281,7 +281,7 @@ internal static class ArrangeUndo
 					}
 					double previousFrameMs = (double)Time.unscaledDeltaTime * 1000.0;
 					ItemMouseDragHandler current = ItemMouseDragHandler.current;
-					if (budget.BeginFrame(previousFrameMs, current != null && current.IsDraggingItem, Input.mouseScrollDelta.y != 0f))
+					if (budget.BeginFrame(previousFrameMs, current != null && current.IsDraggingItem, MInput.mouseScrollDelta.y != 0f))
 					{
 						do
 						{

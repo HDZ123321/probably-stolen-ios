@@ -48,7 +48,7 @@ public class RichTextGenerator
 		__args[1] = targetItem;
 		__args[2] = canInsert;
 		__args[3] = customBuilder;
-		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(RichTextGenerator), "InsertItemInOtherItem", 4);
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(RichTextGenerator), "InsertItemInOtherItem", 4, new System.Type[] { typeof(GameItem), typeof(GameItem), typeof(bool), typeof(RichTextBuilder) });
 		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 		{
 			try

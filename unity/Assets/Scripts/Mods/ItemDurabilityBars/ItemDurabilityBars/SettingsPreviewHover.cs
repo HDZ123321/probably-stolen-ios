@@ -67,7 +67,7 @@ public sealed class SettingsPreviewHover : MonoBehaviour, IPointerEnterHandler, 
 			}
 			if (pointer.dragging)
 			{
-				if (IsSlider && Input.GetMouseButton(0) && (Object)(object)pointer.pointerDrag != (Object)null)
+				if (IsSlider && MInput.GetMouseButton(0) && (Object)(object)pointer.pointerDrag != (Object)null)
 				{
 					return pointer.pointerDrag.transform.IsChildOf(((Component)this).transform);
 				}
@@ -80,7 +80,7 @@ public sealed class SettingsPreviewHover : MonoBehaviour, IPointerEnterHandler, 
 				return false;
 			}
 			Camera enterEventCamera = pointer.enterEventCamera;
-			Vector2 val = (Vector2)(Input.mousePosition);
+			Vector2 val = (Vector2)(MInput.mousePosition);
 			if (!RectTransformUtility.RectangleContainsScreenPoint(iconRect, val, enterEventCamera) || ((Object)(object)viewport != (Object)null && !RectTransformUtility.RectangleContainsScreenPoint(viewport, val, enterEventCamera)))
 			{
 				return false;
