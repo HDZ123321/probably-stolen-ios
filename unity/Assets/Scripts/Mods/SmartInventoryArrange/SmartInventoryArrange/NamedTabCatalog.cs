@@ -60,7 +60,7 @@ internal sealed class NamedTabCatalog
 
 	private static readonly Lazy<NamedTabCatalog> Embedded = new Lazy<NamedTabCatalog>(delegate
 	{
-		using Stream stream = typeof(NamedTabCatalog).Assembly.GetManifestResourceStream("SmartInventoryArrange.NamedTabVocabulary.tsv") ?? throw new InvalidOperationException("Named tab vocabulary was not embedded.");
+		using Stream stream = ModResource.Open(typeof(NamedTabCatalog), "SmartInventoryArrange.NamedTabVocabulary.tsv") ?? throw new InvalidOperationException("Named tab vocabulary was not embedded.");
 		using StreamReader table = new StreamReader(stream);
 		return new NamedTabCatalog(table);
 	});

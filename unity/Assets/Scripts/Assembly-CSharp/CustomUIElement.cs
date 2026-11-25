@@ -127,7 +127,11 @@ public class CustomUIElement
 		{
 			return this;
 		}
-		text.text = value;
+		// Mods write their own UI strings, and the label prefab's font only covers
+		// Latin. ScriptFontSwap picks a CJK font when the text needs one, so routing
+		// every CustomUI string through it is what keeps Chinese/Japanese/Korean mod
+		// text from rendering as blank boxes.
+		ScriptFontSwap.Apply(text, value);
 		return this;
 	}
 

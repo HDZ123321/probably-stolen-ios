@@ -157,7 +157,7 @@ internal static class FixedRules
 		Revision++;
 		_config = config;
 		_readOnly = false;
-		using (Stream stream = typeof(FixedRules).Assembly.GetManifestResourceStream("SmartInventoryArrange.FixedRuleCatalog.json"))
+		using (Stream stream = ModResource.Open(typeof(FixedRules), "SmartInventoryArrange.FixedRuleCatalog.json"))
 		{
 			if (stream != null)
 			{

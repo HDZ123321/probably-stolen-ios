@@ -32,6 +32,9 @@ MonoBehaviour:
   m_IsTextObjectScaleStatic: 0
   m_fallbackFontAssets:
   - {fileID: 11400000, guid: 1ed85b8898c74cd43a9e6165c6099236, type: 2}
+  - {fileID: 11400000, guid: f75389ada81292647916961dc64fef8f, type: 2}
+  - {fileID: 11400000, guid: b7cc136a1b8ac064b90324c6aab6af3c, type: 2}
+  - {fileID: 11400000, guid: 156e1a05359cea043aa1807cc844fda9, type: 2}
   m_matchMaterialPreset: 1
   m_defaultSpriteAsset: {fileID: 11400000, guid: a09d75c8c39b00f49b908eea0e2e3a72, type: 2}
   m_defaultSpriteAssetPath: Sprite Assets/

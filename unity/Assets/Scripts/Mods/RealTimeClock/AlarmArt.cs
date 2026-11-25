@@ -393,7 +393,7 @@ public static class AlarmArt
 
 	private static void Text(GlyphFont f, string s, int x, int y, uint color, Anchor a)
 	{
-		if (!string.IsNullOrEmpty(s))
+		if (f != null && !string.IsNullOrEmpty(s))
 		{
 			int num = x * 2 * 64;
 			if (a == Anchor.Middle)

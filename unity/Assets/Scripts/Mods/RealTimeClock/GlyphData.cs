@@ -30,7 +30,13 @@ public static class GlyphData
 		{
 			return;
 		}
-		using Stream input = typeof(GlyphData).Assembly.GetManifestResourceStream("glyphs.bin");
+		using Stream input = ModResource.Open(typeof(GlyphData), "glyphs.bin");
+		if (input == null)
+		{
+			// The clock is decorative; a missing glyph table should leave the alarm
+			// window blank rather than throw from a property getter on every redraw.
+			return;
+		}
 		using BinaryReader r = new BinaryReader(input);
 		_small = Read(r);
 		_big = Read(r);

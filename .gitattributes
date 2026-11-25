@@ -27,6 +27,9 @@
 *.unity3d     binary
 *.ipa         binary
 
+# 烘进 Resources/ModEmbedded 的 mod 数据是 DLL 里原样的字节，不能过行尾转换
+*.bytes       binary
+
 # Unity 生成的工程文件不参与 diff
 *.csproj      -text -diff
 *.sln         -text -diff

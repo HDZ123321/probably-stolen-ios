@@ -76,7 +76,7 @@ internal static class ItemNameResolver
 
 	private static Catalog ReadSources()
 	{
-		using Stream stream = typeof(ItemNameResolver).Assembly.GetManifestResourceStream("SmartInventoryArrange.ItemNameSources.json");
+		using Stream stream = ModResource.Open(typeof(ItemNameResolver), "SmartInventoryArrange.ItemNameSources.json");
 		if (stream == null)
 		{
 			throw new InvalidOperationException("Missing verified item name sources.");

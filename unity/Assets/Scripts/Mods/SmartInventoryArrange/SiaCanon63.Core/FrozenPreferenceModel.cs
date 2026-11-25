@@ -30,7 +30,7 @@ internal sealed class FrozenPreferenceModel
 
 	private static FrozenPreferenceModel LoadCore()
 	{
-		using Stream stream = typeof(FrozenPreferenceModel).Assembly.GetManifestResourceStream("SiaCanon63.directional21.json") ?? throw new InvalidOperationException("Frozen preference resource missing.");
+		using Stream stream = ModResource.Open(typeof(FrozenPreferenceModel), "SiaCanon63.directional21.json") ?? throw new InvalidOperationException("Frozen preference resource missing.");
 		using ModelJsonDocument modelJsonDocument = ModelJsonDocument.Parse(stream);
 		ModelJsonElement rootElement = modelJsonDocument.RootElement;
 		if (rootElement.GetProperty("kind").GetString() != "nonnegative-regularized-pair-logistic" || rootElement.GetProperty("profile").GetString() != "semantic")
