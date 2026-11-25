@@ -426,6 +426,7 @@ public class ModLoader : MonoBehaviour
 			_modOrder = ES3.Load<List<string>>("modOrder");
 			EnabledMods = new HashSet<string>(_modOrder);
 			UnityEngine.Debug.Log($"[ModLoader] {EnabledMods.Count} mod(s) enabled");
+			SeedBakedModsIntoOrder();
 			return;
 		}
 		// First run on a build with baked mods: nothing has been saved yet, and asking
@@ -441,8 +442,40 @@ public class ModLoader : MonoBehaviour
 			}
 			EnabledMods = new HashSet<string>(_modOrder);
 			ES3.Save("modOrder", _modOrder);
+			ES3.Save("bakedModsSeeded", true);
 			UnityEngine.Debug.Log($"[ModLoader] First run: enabled {EnabledMods.Count} baked mod(s)");
 		}
+	}
+
+	/// <summary>
+	/// Add baked mods that a saved order predates.
+	/// </summary>
+	/// <remarks>
+	/// A saved "modOrder" outlives the build that wrote it: installing a newer ipa keeps
+	/// the container, so a list saved before the mods were baked in would leave every one
+	/// of them registered-but-disabled and the mods would look broken. The marker makes
+	/// this happen exactly once per install, so a mod the player turned off afterwards
+	/// stays off.
+	/// </remarks>
+	private static void SeedBakedModsIntoOrder()
+	{
+		if (!MPortSettings.BakedMods || ES3.KeyExists("bakedModsSeeded"))
+		{
+			return;
+		}
+		int added = 0;
+		Mobile.BakedModRegistry.Entry[] all = Mobile.BakedModRegistry.All;
+		for (int i = 0; i < all.Length; i++)
+		{
+			if (EnabledMods.Add(all[i].Id))
+			{
+				_modOrder.Add(all[i].Id);
+				added++;
+			}
+		}
+		ES3.Save("modOrder", _modOrder);
+		ES3.Save("bakedModsSeeded", true);
+		UnityEngine.Debug.Log($"[ModLoader] Enabled {added} baked mod(s) missing from the saved order");
 	}
 
 	internal static IDisposable Privileged()
@@ -1193,7 +1226,11 @@ public class ModLoader : MonoBehaviour
 				}
 				return seenPaths.Add(item);
 			}).ToList();
-			if (modManifest.Assemblies.Count == 0)
+			// A baked mod has no DLL to list: its code is already in this assembly and
+			// Mobile.BakedModRegistry names the types. Rejecting the empty list here would
+			// stop the mod before LoadModFromFolder ever asks the registry, so the whole
+			// bake would look like "no mods installed".
+			if (modManifest.Assemblies.Count == 0 && Mobile.BakedModRegistry.Find(modManifest.ID) == null)
 			{
 				problem = "manifest.xml of '" + modManifest.ID + "' lists no <Assembly> under <Assemblies>";
 				return null;
