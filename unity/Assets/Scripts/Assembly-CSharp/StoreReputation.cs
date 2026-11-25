@@ -213,7 +213,7 @@ public class StoreReputation
 		return null;
 	}
 
-	public static void OnItemTraded(string factionId, int value, int originalValue, StoreClient storeClient, bool isPlayerSold, GameItem gameItem)
+	public static void OnItemTraded_Orig(string factionId, int value, int originalValue, StoreClient storeClient, bool isPlayerSold, GameItem gameItem)
 	{
 		value = math.abs(value);
 		if (Difficulty.Rules.tradeFavorRate > 0f)
@@ -252,6 +252,34 @@ public class StoreReputation
 			}
 			storeReputation.ModReputation((double)value / 400.0);
 		}
+	}
+
+	public static void OnItemTraded(string factionId, int value, int originalValue, StoreClient storeClient, bool isPlayerSold, GameItem gameItem)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[6];
+		__args[0] = factionId;
+		__args[1] = value;
+		__args[2] = originalValue;
+		__args[3] = storeClient;
+		__args[4] = isPlayerSold;
+		__args[5] = gameItem;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreReputation), "OnItemTraded", 6);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OnItemTraded_Orig((string)__args[0], (int)__args[1], (int)__args[2], (StoreClient)__args[3], (bool)__args[4], (GameItem)__args[5]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, null);
 	}
 
 	public static void InitReputation()

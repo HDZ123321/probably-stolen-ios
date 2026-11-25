@@ -88,7 +88,17 @@ public class ModLoader : MonoBehaviour
 
 	public static HashSet<string> EnabledMods { get; private set; } = new HashSet<string>();
 
-	public static string ModsPath => Path.Combine(Application.dataPath, "..", "Mods");
+	/// <summary>
+	/// Where mod folders are read from.
+	/// </summary>
+	/// <remarks>
+	/// Desktop keeps them next to the executable. On iOS the app bundle is read-only,
+	/// so the folder lives in the writable container instead; <see cref="EnsureModsFolder"/>
+	/// seeds it from StreamingAssets/Mods on first run.
+	/// </remarks>
+	public static string ModsPath => MPortSettings.IsTouchPlatform
+		? Path.Combine(Application.persistentDataPath, "Mods")
+		: Path.Combine(Application.dataPath, "..", "Mods");
 
 	public static bool RestartRequired { get; private set; }
 
@@ -416,6 +426,22 @@ public class ModLoader : MonoBehaviour
 			_modOrder = ES3.Load<List<string>>("modOrder");
 			EnabledMods = new HashSet<string>(_modOrder);
 			UnityEngine.Debug.Log($"[ModLoader] {EnabledMods.Count} mod(s) enabled");
+			return;
+		}
+		// First run on a build with baked mods: nothing has been saved yet, and asking
+		// the player to enable code that is already inside the app is busywork. Turn
+		// them all on once, then let the saved list take over so a later toggle sticks.
+		if (MPortSettings.BakedMods)
+		{
+			_modOrder = new List<string>();
+			Mobile.BakedModRegistry.Entry[] all = Mobile.BakedModRegistry.All;
+			for (int i = 0; i < all.Length; i++)
+			{
+				_modOrder.Add(all[i].Id);
+			}
+			EnabledMods = new HashSet<string>(_modOrder);
+			ES3.Save("modOrder", _modOrder);
+			UnityEngine.Debug.Log($"[ModLoader] First run: enabled {EnabledMods.Count} baked mod(s)");
 		}
 	}
 
@@ -512,6 +538,17 @@ public class ModLoader : MonoBehaviour
 		string iD = manifest.ID;
 		string modLabel = GetModLabel(manifest);
 		trustGate.Fingerprint = ModFingerprint.Compute(folderPath, manifest, source == ModSource.Local);
+		// A baked mod's code is compiled into the app: nobody can swap it out after the
+		// fact, and the folder that survives on the device holds only data. Every trust
+		// question is about "is the code still the copy I approved", which has no
+		// meaning here, so the gate opens and the log says why.
+		if (Mobile.BakedModRegistry.Find(iD) != null)
+		{
+			trustGate.State = ModTrustState.Match;
+			trustGate.Load = true;
+			UnityEngine.Debug.Log("[" + modLabel + "] Baked into the app; trust gate skipped");
+			return trustGate;
+		}
 		trustGate.Verdict = ModTrustList.Check(iD, manifest.Author, trustGate.Fingerprint, workshopId, WorkshopOwner(workshopId), out var reason);
 		if (trustGate.Verdict == ModListVerdict.Blocked)
 		{
@@ -1237,6 +1274,7 @@ public class ModLoader : MonoBehaviour
 
 	private IEnumerable<string> LocalModFolders()
 	{
+		EnsureModsFolder();
 		if (!System.IO.Directory.Exists(ModsPath))
 		{
 			System.IO.Directory.CreateDirectory(ModsPath);
@@ -1246,6 +1284,67 @@ public class ModLoader : MonoBehaviour
 		string[] directories = System.IO.Directory.GetDirectories(ModsPath);
 		UnityEngine.Debug.Log($"[ModLoader] Found {directories.Length} mod folder(s) in {ModsPath}");
 		return directories;
+	}
+
+	/// <summary>
+	/// Copy the mod folders shipped inside the app bundle into the writable container.
+	/// </summary>
+	/// <remarks>
+	/// The iOS bundle is read-only and its contents are code-signed, so the Mods
+	/// folder cannot live there: manifests and textures have to be copied out once.
+	/// StreamingAssets is the only place inside the bundle that keeps plain files, so
+	/// the build ships StreamingAssets/Mods and this copies it on first run. A folder
+	/// that already exists in the container is left alone, so a player who edits or
+	/// deletes a mod keeps that decision across launches.
+	/// </remarks>
+	private static void EnsureModsFolder()
+	{
+		if (!MPortSettings.IsTouchPlatform)
+		{
+			return;
+		}
+		string source = Path.Combine(Application.streamingAssetsPath, "Mods");
+		string target = ModsPath;
+		if (!System.IO.Directory.Exists(source))
+		{
+			return;
+		}
+		try
+		{
+			System.IO.Directory.CreateDirectory(target);
+			int copied = 0;
+			foreach (string folder in System.IO.Directory.GetDirectories(source))
+			{
+				string destination = Path.Combine(target, Path.GetFileName(folder));
+				if (System.IO.Directory.Exists(destination))
+				{
+					continue;
+				}
+				CopyFolder(folder, destination);
+				copied++;
+			}
+			if (copied > 0)
+			{
+				UnityEngine.Debug.Log($"[ModLoader] Seeded {copied} mod folder(s) from StreamingAssets into {target}");
+			}
+		}
+		catch (Exception ex)
+		{
+			Debug.LogWarning("[ModLoader] Could not seed the Mods folder: " + ex.Message);
+		}
+	}
+
+	private static void CopyFolder(string source, string destination)
+	{
+		System.IO.Directory.CreateDirectory(destination);
+		foreach (string file in System.IO.Directory.GetFiles(source))
+		{
+			File.Copy(file, Path.Combine(destination, Path.GetFileName(file)));
+		}
+		foreach (string folder in System.IO.Directory.GetDirectories(source))
+		{
+			CopyFolder(folder, Path.Combine(destination, Path.GetFileName(folder)));
+		}
 	}
 
 	private static List<DiscoveredMod> OrderByPrerequisites(List<DiscoveredMod> discovered)
@@ -1396,6 +1495,14 @@ public class ModLoader : MonoBehaviour
 	private static bool IsWellFormed(string folderPath, ModManifest manifest, ModSource source)
 	{
 		string text = null;
+		// A baked mod ships no DLL: its code is already part of this assembly and the
+		// registry names it. Checking for files and for an IMod reference would reject
+		// every one of them, so the whole check is skipped when the registry knows it.
+		Mobile.BakedModRegistry.Entry baked = Mobile.BakedModRegistry.Find(manifest.ID);
+		if (baked != null)
+		{
+			return true;
+		}
 		List<string> list = ListedAssemblyPaths(folderPath, manifest);
 		string root = Path.GetFullPath(folderPath).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
 		string text2 = list.FirstOrDefault((string p) => !p.StartsWith(root, StringComparison.OrdinalIgnoreCase));
@@ -1531,15 +1638,33 @@ public class ModLoader : MonoBehaviour
 			loadingFingerprint = trustGate.Fingerprint;
 			try
 			{
-				foreach (string item2 in ListedAssemblyPaths(folderPath, manifest))
+				Mobile.BakedModRegistry.Entry baked = Mobile.BakedModRegistry.Find(manifest.ID);
+				if (baked != null)
 				{
+					// Baked build: the mod is already compiled into this assembly, so there
+					// is nothing to load. Registering its patch classes is what "loading"
+					// means here; the shim routes them through the compile-time wrappers.
 					try
 					{
-						LoadModDll(item2, folderPath, manifest, source, workshopId, trustGate.Fingerprint);
+						LoadBakedMod(baked, folderPath, manifest, source, workshopId);
 					}
 					catch (Exception item)
 					{
-						list2.Add((Path.GetFileName(item2), item));
+						list2.Add((baked.Implementation.Name, item));
+					}
+				}
+				else
+				{
+					foreach (string item2 in ListedAssemblyPaths(folderPath, manifest))
+					{
+						try
+						{
+							LoadModDll(item2, folderPath, manifest, source, workshopId, trustGate.Fingerprint);
+						}
+						catch (Exception item)
+						{
+							list2.Add((Path.GetFileName(item2), item));
+						}
 					}
 				}
 			}
@@ -1582,6 +1707,75 @@ public class ModLoader : MonoBehaviour
 				Debug.LogError("[" + GetModLabel(manifest) + "] Error: " + loadedMod3.LoadError + ". The mod is not loaded.");
 			}
 		}
+	}
+
+	/// <summary>
+	/// Start a mod whose code is already part of this assembly.
+	/// </summary>
+	/// <remarks>
+	/// The desktop path loads a DLL and lets Harmony find the patch classes by walking
+	/// its types. Neither step exists here: the types are already compiled in, so the
+	/// registry names them and this registers them against the shim. Everything after
+	/// registration (Init, OnEnable, the LoadedMod bookkeeping) is the same work the
+	/// desktop path does, because from the mod's point of view nothing changed.
+	/// </remarks>
+	private void LoadBakedMod(Mobile.BakedModRegistry.Entry baked, string modFolder,
+		ModManifest manifest, ModSource source, ulong workshopId)
+	{
+		UnityEngine.Debug.Log("[ModLoader] Loading baked mod: " + manifest.ID);
+		ModSteamGuard.Install();
+		IMod mod = (IMod)Activator.CreateInstance(baked.Implementation);
+		string text = "mod." + manifest.ID;
+		Harmony harmony = new Harmony(text);
+		bool flag = false;
+		Exception ex = null;
+		try
+		{
+			for (int i = 0; i < baked.PatchClasses.Length; i++)
+			{
+				harmony.CreateClassProcessor(baked.PatchClasses[i]).Patch();
+			}
+			int num = harmony.GetPatchedMethods().Count();
+			UnityEngine.Debug.Log($"[ModLoader]   Harmony: {num} method(s) patched");
+			mod.Init(manifest);
+			mod.OnEnable();
+			flag = true;
+		}
+		catch (Exception ex2)
+		{
+			ex = ex2;
+			try
+			{
+				harmony.UnpatchAll(text);
+			}
+			catch (Exception ex3)
+			{
+				Debug.LogWarning("[ModLoader] Cleanup unpatch failed for '" + manifest.Name + "': " + ex3.Message);
+			}
+			harmony = null;
+		}
+		LoadedMod loadedMod = new LoadedMod
+		{
+			Instance = mod,
+			Manifest = manifest,
+			Assembly = baked.Implementation.Assembly,
+			HarmonyInstance = harmony,
+			FolderPath = modFolder,
+			DllPath = null,
+			IsEnabled = flag,
+			Source = source,
+			WorkshopId = workshopId
+		};
+		mods.Add(loadedMod);
+		if (harmony != null)
+		{
+			harmonies[manifest.ID] = harmony;
+		}
+		if (ex != null)
+		{
+			ReportLoadError(loadedMod, ex, "Harmony patching or Init");
+		}
+		UnityEngine.Debug.Log("[ModLoader]   " + (flag ? "Initialized" : "Init failed") + ": " + manifest.Name + " v" + manifest.ModVersion);
 	}
 
 	private void LoadModDll(string dllPath, string modFolder, ModManifest manifest, ModSource source, ulong workshopId, ModFingerprint checkedFiles)

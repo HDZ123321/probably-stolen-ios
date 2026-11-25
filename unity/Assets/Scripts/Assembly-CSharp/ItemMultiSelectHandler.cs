@@ -576,7 +576,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		selectedHomes.Clear();
 	}
 
-	private void StartGroupDrag()
+	private void StartGroupDrag_Orig()
 	{
 		selectedItems.RemoveAll((GameItemElement e) => e.parentInventory == null || !e.MayRemove() || e.MaxNumRemove() < 1);
 		if (selectedItems.Count == 0)
@@ -601,6 +601,28 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		state = State.GroupDragging;
 		InputActionManager.current.ResetAfter(this);
 		AudioManager.Instance.TryPlayOne(selectedItems[0].soundDragStart, selectedItems[0].soundDragEnd);
+	}
+
+	private void StartGroupDrag()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMultiSelectHandler), "StartGroupDrag", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				StartGroupDrag_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private void MoveGhosts()
@@ -861,7 +883,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		hoverInventory = null;
 	}
 
-	private void EndGroupDrag()
+	private void EndGroupDrag_Orig()
 	{
 		Vector3 mousePosition = MInput.mousePosition;
 		GameItem gameItem = RenderHandler.RaycastElement<GameItem>(mousePosition);
@@ -945,6 +967,28 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		ClearSelection();
 		state = State.Idle;
 		AudioManager.Instance.TryPlayOne(soundDragEnd, soundDragStart);
+	}
+
+	private void EndGroupDrag()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMultiSelectHandler), "EndGroupDrag", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				EndGroupDrag_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private void RestoreGhosts()

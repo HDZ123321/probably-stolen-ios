@@ -35,12 +35,35 @@ public class StoreClientListGun
 		return SellGunDialogMessages[randomIntExculsive];
 	}
 
-	public static StoreClient CreateLLGunBuyer()
+	public static StoreClient CreateLLGunBuyer_Orig()
 	{
 		return CreateLLGunBuyer(GetRandomBasicOrder());
 	}
 
-	public static StoreClient CreateLLGunBuyer(GunOrderData order)
+	public static StoreClient CreateLLGunBuyer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateLLGunBuyer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateLLGunBuyer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateLLGunBuyer_Orig(GunOrderData order)
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "ll_gun_buyer";
@@ -61,12 +84,59 @@ public class StoreClientListGun
 		return storeClient;
 	}
 
-	public static StoreClient CreateMercGunBuyer()
+	public static StoreClient CreateLLGunBuyer(GunOrderData order)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = order;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateLLGunBuyer", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateLLGunBuyer_Orig((GunOrderData)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateMercGunBuyer_Orig()
 	{
 		return CreateMercGunBuyer(GetRandomMidOrder());
 	}
 
-	public static StoreClient CreateMercGunBuyer(GunOrderData order)
+	public static StoreClient CreateMercGunBuyer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateMercGunBuyer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateMercGunBuyer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateMercGunBuyer_Orig(GunOrderData order)
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "merc_gun_buyer";
@@ -87,12 +157,59 @@ public class StoreClientListGun
 		return storeClient;
 	}
 
-	public static StoreClient CreateULBuyer()
+	public static StoreClient CreateMercGunBuyer(GunOrderData order)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = order;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateMercGunBuyer", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateMercGunBuyer_Orig((GunOrderData)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateULBuyer_Orig()
 	{
 		return CreateULBuyer(GetRandomHighOrder());
 	}
 
-	public static StoreClient CreateULBuyer(GunOrderData order)
+	public static StoreClient CreateULBuyer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateULBuyer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateULBuyer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateULBuyer_Orig(GunOrderData order)
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "ul_gun_buyer";
@@ -111,6 +228,30 @@ public class StoreClientListGun
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateULBuyer(GunOrderData order)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = order;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateULBuyer", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateULBuyer_Orig((GunOrderData)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	public static StoreClient CreateStoryGunBuyer()
@@ -318,7 +459,7 @@ public class StoreClientListGun
 		NegociationUIManager.Instance.RefreshUI();
 	}
 
-	public static StoreClient CreateLLGunSeller()
+	public static StoreClient CreateLLGunSeller_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "ll_gun_seller";
@@ -444,7 +585,30 @@ public class StoreClientListGun
 		return storeClient;
 	}
 
-	public static StoreClient CreateMercGunSeller()
+	public static StoreClient CreateLLGunSeller()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateLLGunSeller", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateLLGunSeller_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateMercGunSeller_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "merc_gun_seller";
@@ -571,7 +735,30 @@ public class StoreClientListGun
 		return storeClient;
 	}
 
-	public static StoreClient CreateULGunSeller()
+	public static StoreClient CreateMercGunSeller()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateMercGunSeller", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateMercGunSeller_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateULGunSeller_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "ul_gun_seller";
@@ -715,5 +902,28 @@ public class StoreClientListGun
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateULGunSeller()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListGun), "CreateULGunSeller", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateULGunSeller_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 }

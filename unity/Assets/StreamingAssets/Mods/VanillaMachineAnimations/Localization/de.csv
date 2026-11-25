@@ -1,0 +1,47 @@
+appearance,Aussehen der Maschine
+current_mode,Aktuell: {0}
+preview_original,Originalgrafik
+preview_animated,Animationsvorschau
+mode_auto,Automatisch
+mode_always,Immer animieren
+adapt_rotation,Drehung anpassen
+mode_original,Original nutzen
+mode_auto_help,Animation bei belegten Arbeitsplätzen
+mode_auto_wine_rack,Animation bei vollständig gefülltem Flaschenregal
+mode_auto_recharger,Animation bei vollständig belegten Schächten mit voll geladenen Akkus
+unavailable,Animation nicht verfügbar
+close,Schließen
+hotkey_enabled,Tastenkürzel für Aussehen aktivieren
+hotkey_help,Zeige auf eine unterstützte Maschine und drücke die zugewiesene Taste.
+hotkey_key,Tastenkürzel für Aussehen
+hotkey_prompt,Drücke die neue Taste. Esc bricht ab.
+hotkey_cancel,Abbrechen
+hotkey_section,Tastenkürzel
+mod_description,Originalmaschinen werden automatisch animiert, wenn Gegenstände in ihren Arbeitsplätzen liegen. Leere Maschinen zeigen die Originalgrafik. Zeige auf eine Maschine und drücke F7 für den Wiedergabemodus. Die Auswahl wird im Spielstand gespeichert. Das Tastenkürzel lässt sich in den Einstellungen ändern oder deaktivieren.
+mod_name,Animationen für Originalmaschinen
+playback_section,Wiedergabe
+automatic_rule,Automatikmodus
+automatic_contents,Gegenstände in Arbeitsplätzen (Standard)
+automatic_vanilla,Originale Betriebslogik
+ignore_module_only,Nur Module ignorieren
+check_power,Stromversorgung und Akkuladung prüfen
+low_frame_rate,Modus mit niedriger Bildrate
+low_frame_rate_help,Spielt jedes zweite Animationsbild bei gleicher Zyklusdauer und begrenzt die Aktualisierung auf 30 Mal pro Sekunde.
+check_power_help,Im Automatikmodus zeigen stromabhängige Maschinen bei fehlender oder unzureichender Energie ihre Originalgrafik.
+automatic_vanilla_help,Folgt dem Betriebszustand der Maschine
+ignore_module_only_help,Im Automatikmodus zeigen Maschinen mit ausschließlich Modulen die Originalgrafik.
+mode_auto_modules_help,Arbeitsgegenstände oder Module starten die Animation
+context_toggle_enabled,Aussehen über Rechtsklick und Umschalten öffnen
+context_toggle_help,Verwendet die Schaltfläche Umschalten im Spiel. Das Tastenkürzel für das Aussehen bleibt verfügbar.
+automatic_sprite,Original-Sprite folgen
+automatic_sprite_help,Folgt dem Originalsprite; sonst gilt die bisherige Automatik.
+fridge_appearance,Kühlschrank-Aussehen
+preview_appearance,Aussehen / Animation
+fridge_original,Original
+fridge_wine,Weinflaschen
+fridge_icecream,Eiscreme
+fridge_beverages,Getränke
+fridge_food,Lebensmittel
+fridge_assorted,Gemischt
+ignore_cage_durability,Käfighaltbarkeit beeinflusst Animation nicht
+ignore_cage_durability_help,Standardmäßig aktiv. Automatische Wiedergabe ist auch bei null Haltbarkeit möglich; andere Bedingungen gelten weiterhin. Deaktiviert stoppt sie bei null. Haltbarkeit und Tierhaltung bleiben unverändert.

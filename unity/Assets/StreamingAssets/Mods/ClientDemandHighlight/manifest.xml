@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModManifest>
+  <ID>hollow.clientdemandhighlight</ID>
+  <Name>客户需求高亮</Name>
+  <Author>hollow</Author>
+  <ModVersion>1.3.9</ModVersion>
+  <Description>
+  给当前客户想收的东西套一圈框线：绿=普通、琥珀=赃物、红=违禁品；治安官盘查时只标赃物与违禁品。热键F5。
+  Outlines what the current customer wants to buy: green = normal, amber = stolen, red = contraband. During inspections only stolen and contraband are marked.Hotkey F5.
+  </Description>
+
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+
+  <Assemblies />
+
+  <Capabilities />
+</ModManifest>

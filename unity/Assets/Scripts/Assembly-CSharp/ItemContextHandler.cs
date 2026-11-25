@@ -112,7 +112,7 @@ public class ItemContextHandler : EmptyActionHandler
 		current = this;
 	}
 
-	protected override bool OnEventInit()
+	protected bool OnEventInit_Orig()
 	{
 		contextWindow = new PixelWindow();
 		contextWindow.forceRaycast = true;
@@ -230,6 +230,29 @@ public class ItemContextHandler : EmptyActionHandler
 		}
 		sortWindow.Validate();
 		return true;
+	}
+
+	protected override bool OnEventInit()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "OnEventInit", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = OnEventInit_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
 	}
 
 	private void ResetButtonColor()
@@ -486,7 +509,7 @@ public class ItemContextHandler : EmptyActionHandler
 		}
 	}
 
-	private void TriggerButton(RichTextElement button)
+	private void TriggerButton_Orig(RichTextElement button)
 	{
 		if (currentInventory != null)
 		{
@@ -571,7 +594,30 @@ public class ItemContextHandler : EmptyActionHandler
 		}
 	}
 
-	protected override void OnEventPress(ISet<KeyCode> keysPressed)
+	private void TriggerButton(RichTextElement button)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = button;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "TriggerButton", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				TriggerButton_Orig((RichTextElement)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	protected void OnEventPress_Orig(ISet<KeyCode> keysPressed)
 	{
 		Vector2 vector = MInput.mousePosition;
 		if (keysPressed.Contains(triggerKey))
@@ -600,7 +646,7 @@ public class ItemContextHandler : EmptyActionHandler
 					SlotMarker incompleteSlotInInventory = gameItem2.GetIncompleteSlotInInventory();
 					highlightManager.Try(incompleteSlotInInventory, contextHighlight);
 				}
-				else if (!EmporiumOption.SortMenuDisabled)
+				else if (!SmartInventoryArrange.DisabledSortRightClickPatch.BlockRightClickSortMenu())
 				{
 					TryOpenSortMenu(vector);
 				}
@@ -612,7 +658,30 @@ public class ItemContextHandler : EmptyActionHandler
 		}
 	}
 
-	private bool TryOpenSortMenu(Vector2 mousePosition)
+	protected override void OnEventPress(ISet<KeyCode> keysPressed)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = keysPressed;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "OnEventPress", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OnEventPress_Orig((ISet<KeyCode>)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private bool TryOpenSortMenu_Orig(Vector2 mousePosition)
 	{
 		GameGridInventory gameGridInventory = RenderHandler.RaycastElement<GameGridInventory>(mousePosition);
 		if (gameGridInventory == null || !InventorySortHelper.MaySort(gameGridInventory))
@@ -635,6 +704,30 @@ public class ItemContextHandler : EmptyActionHandler
 		slotMarker.itemGridShape = new GridShapeBuilder(currentInventory.inventoryShape.width, currentInventory.inventoryShape.height).SetDataFill(1).Build();
 		highlightManager.Try(slotMarker, contextHighlight);
 		return true;
+	}
+
+	private bool TryOpenSortMenu(Vector2 mousePosition)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = mousePosition;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemContextHandler), "TryOpenSortMenu", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TryOpenSortMenu_Orig((Vector2)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
 	}
 
 	protected override void OnEventRelease(ISet<KeyCode> keysReleased)

@@ -238,7 +238,7 @@ public class LocHelper
 		return text2;
 	}
 
-	public static string GetCurrentLocaleCode()
+	public static string GetCurrentLocaleCode_Orig()
 	{
 		Locale selectedLocale = LocalizationSettings.SelectedLocale;
 		if (!(selectedLocale != null))
@@ -246,6 +246,29 @@ public class LocHelper
 			return "";
 		}
 		return selectedLocale.Identifier.Code;
+	}
+
+	public static string GetCurrentLocaleCode()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(LocHelper), "GetCurrentLocaleCode", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = GetCurrentLocaleCode_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (string)__result;
 	}
 
 	public static string WrapInLocalizedQuotes(string text)

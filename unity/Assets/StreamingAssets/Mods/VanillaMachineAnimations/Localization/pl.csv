@@ -1,0 +1,47 @@
+appearance,Wygląd maszyny
+current_mode,Bieżący tryb: {0}
+preview_original,Oryginalna grafika
+preview_animated,Podgląd animacji
+mode_auto,Automatycznie
+mode_always,Zawsze animuj
+adapt_rotation,Dopasuj do obrotu
+mode_original,Użyj oryginału
+mode_auto_help,Animacja przy zajętych miejscach roboczych
+mode_auto_wine_rack,Animacja po zapełnieniu stojaka na butelki
+mode_auto_recharger,Animacja gdy każde gniazdo zawiera w pełni naładowany akumulator
+unavailable,Animacja niedostępna
+close,Zamknij
+hotkey_enabled,Włącz skrót wyglądu
+hotkey_help,Najedź na obsługiwaną maszynę i naciśnij przypisany klawisz.
+hotkey_key,Skrót wyglądu
+hotkey_prompt,Naciśnij nowy klawisz. Esc anuluje.
+hotkey_cancel,Anuluj
+hotkey_section,Skrót klawiszowy
+mod_description,Oryginalne maszyny są animowane automatycznie, gdy w miejscach roboczych znajdują się przedmioty. Po opróżnieniu wraca oryginalna grafika. Najedź na maszynę i naciśnij F7, aby wybrać tryb odtwarzania. Wybór jest zapisywany wraz z grą. Skrót można zmienić lub wyłączyć w ustawieniach.
+mod_name,Animacje oryginalnych maszyn
+playback_section,Odtwarzanie
+automatic_rule,Tryb automatyczny
+automatic_contents,Przedmioty w miejscach roboczych (domyślnie)
+automatic_vanilla,Oryginalna logika działania
+ignore_module_only,Ignoruj same moduły
+check_power,Sprawdzaj zasilanie i poziom baterii
+low_frame_rate,Tryb niskiej liczby klatek
+low_frame_rate_help,Odtwarza co drugą klatkę bez zmiany długości cyklu i ogranicza odświeżanie do 30 razy na sekundę.
+check_power_help,W trybie automatycznym maszyny wymagające energii pokazują oryginalną grafikę przy braku lub niedoborze zasilania.
+automatic_vanilla_help,Podąża za stanem pracy maszyny
+ignore_module_only_help,W trybie automatycznym maszyny z samymi modułami zachowują oryginalną grafikę.
+mode_auto_modules_help,Przedmioty robocze lub moduły uruchamiają animację
+context_toggle_enabled,Otwórz wygląd opcją Przełącz w menu kontekstowym
+context_toggle_help,Używa przycisku Przełącz z gry. Skrót wyglądu działa niezależnie.
+automatic_sprite,Zgodnie ze sprite’em gry
+automatic_sprite_help,Odtwarza według sprite’a gry; bez zmiany używa dotychczasowych reguł.
+fridge_appearance,Wygląd lodówki
+preview_appearance,Wygląd / animacja
+fridge_original,Oryginał
+fridge_wine,Butelki wina
+fridge_icecream,Lody
+fridge_beverages,Napoje
+fridge_food,Żywność
+fridge_assorted,Asortyment
+ignore_cage_durability,Trwałość klatki nie wpływa na animację
+ignore_cage_durability_help,Domyślnie włączone. Zerowa trwałość nie blokuje automatycznego odtwarzania; pozostałe warunki nadal obowiązują. Wyłączenie zatrzymuje je przy zerze. Nie zmienia trwałości ani hodowli.

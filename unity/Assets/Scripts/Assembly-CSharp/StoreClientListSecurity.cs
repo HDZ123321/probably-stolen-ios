@@ -20,7 +20,7 @@ public class StoreClientListSecurity
 			});
 	}
 
-	public static StoreClient CreateSecurityOfficer()
+	public static StoreClient CreateSecurityOfficer_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "securityOfficer";
@@ -62,6 +62,29 @@ public class StoreClientListSecurity
 			}
 		};
 		return storeClient;
+	}
+
+	public static StoreClient CreateSecurityOfficer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSecurity), "CreateSecurityOfficer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateSecurityOfficer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	private static void GraftFineDialogue(StoreClient storeClient)

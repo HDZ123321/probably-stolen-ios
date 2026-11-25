@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Manifest>
+  <ID>ps_random_portrait_library_03</ID>
+  <Name>路人立绘扩展 Generic NPC Portrait Expansion</Name>
+  <Author>Local Build</Author>
+  <ModVersion>0.8.0</ModVersion>
+  <Description>极大拓展了游戏内大众脸NPC立绘363个，其中包含各种派系，职业，还给一些职业加入了上下城区的划分！
+
+游戏默认不使用扩展改造体立绘池，不怕加大难度，可以在选项中开启！
+
+Adds 363 portraits for generic NPCs across factions and professions, with separate Upper and Lower Level portrait pools for some professions!
+
+The game uses vanilla Augmented portraits by default, so the difficulty stays the same. You can enable expanded Augmented portraits in the mod settings!</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+    <Version>1.0.0</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities />
+</Manifest>

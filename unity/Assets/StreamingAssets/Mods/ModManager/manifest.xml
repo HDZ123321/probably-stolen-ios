@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>modmanager</ID>
+  <Name>Mod Manager</Name>
+  <Author>YG</Author>
+  <ModVersion>1.0.0</ModVersion>
+  <Description>Lists every installed mod with its state, trust verdict, capabilities and scan findings, opens each mod's config window, and exports the whole list to a text report.</Description>
+  <Assemblies />
+  <Capabilities>
+    <Capability>files</Capability>
+  </Capabilities>
+</Mod>

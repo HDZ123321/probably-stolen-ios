@@ -156,7 +156,7 @@ public class StoreClientListRev
 		return storeClient;
 	}
 
-	public static StoreClient CreateRevQuartermaster()
+	public static StoreClient CreateRevQuartermaster_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "revQuartermaster";
@@ -204,7 +204,30 @@ public class StoreClientListRev
 		return storeClient;
 	}
 
-	public static StoreClient CreateRevolutionaryBuyer()
+	public static StoreClient CreateRevQuartermaster()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListRev), "CreateRevQuartermaster", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRevQuartermaster_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRevolutionaryBuyer_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "revolutionaryBuyer";
@@ -223,6 +246,29 @@ public class StoreClientListRev
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateRevolutionaryBuyer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListRev), "CreateRevolutionaryBuyer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRevolutionaryBuyer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	public static StoreClient CreateRevSupplyBuyerTrailer()

@@ -405,7 +405,7 @@ public class ModUIManager : MonoBehaviour
 		SelectMod(null);
 	}
 
-	private Row CreateRow(LoadedMod mod, Transform parent)
+	private Row CreateRow_Orig(LoadedMod mod, Transform parent)
 	{
 		CustomUIManager instance = CustomUIManager.Instance;
 		GameObject gameObject = UnityEngine.Object.Instantiate(modElementPrefab, parent);
@@ -430,7 +430,7 @@ public class ModUIManager : MonoBehaviour
 		horizontalLayoutGroup.childForceExpandWidth = false;
 		horizontalLayoutGroup.childForceExpandHeight = false;
 		ModElement component = gameObject.GetComponent<ModElement>();
-		component.Init(mod.Manifest.ID, mod.Manifest.Name);
+		component.Init(mod.Manifest.ID, RandomPortraitLibrary.PortraitText.ModTitle(mod.Manifest));
 		CreateIcon("source_icon", gameObject.transform, IsWorkshopMod(mod) ? instance.spriteSteam : instance.spriteFile, raycast: false).transform.SetSiblingIndex(0);
 		if (component.modNameTMP != null)
 		{
@@ -453,6 +453,31 @@ public class ModUIManager : MonoBehaviour
 			warningIcon = image.gameObject,
 			warningTooltip = warningTooltip
 		};
+	}
+
+	private Row CreateRow(LoadedMod mod, Transform parent)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = mod;
+		__args[1] = parent;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModUIManager), "CreateRow", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRow_Orig((LoadedMod)__args[0], (Transform)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (Row)__result;
 	}
 
 	private static Image CreateIcon(string name, Transform parent, Sprite sprite, bool raycast)
@@ -591,7 +616,7 @@ public class ModUIManager : MonoBehaviour
 		ShowMod((modID != null) ? ModLoader.Mods.Find((LoadedMod m) => m.Manifest.ID == modID) : null);
 	}
 
-	private void ShowMod(LoadedMod mod)
+	private void ShowMod_Orig(LoadedMod mod)
 	{
 		if (handle == null)
 		{
@@ -649,11 +674,34 @@ public class ModUIManager : MonoBehaviour
 			customUIBuilder.BeginRow(8f, TextAnchor.MiddleLeft);
 			customUIBuilder.AddImage((loadedMod != null && IsWorkshopMod(loadedMod)) ? instance.spriteSteam : instance.spriteFile, 20f, 20f);
 			customUIBuilder.AddLabel("");
-			ScriptFontSwap.Apply(customUIBuilder.Last?.text, (loadedMod != null) ? loadedMod.Manifest.Name : prerequisiteID);
+			ScriptFontSwap.Apply(customUIBuilder.Last?.text, (loadedMod != null) ? RandomPortraitLibrary.PortraitText.ModTitle(loadedMod.Manifest) : prerequisiteID);
 			customUIBuilder.AddFlexibleSpace();
 			customUIBuilder.AddImage(flag3 ? instance.spriteGreenCheck : instance.spriteRedXMark, 20f, 20f);
 			customUIBuilder.End();
 		}
+	}
+
+	private void ShowMod(LoadedMod mod)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = mod;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModUIManager), "ShowMod", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ShowMod_Orig((LoadedMod)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private static string InfoLine(string key, string value)

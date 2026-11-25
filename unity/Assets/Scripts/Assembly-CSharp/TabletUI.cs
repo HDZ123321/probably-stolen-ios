@@ -214,7 +214,7 @@ public static class TabletUI
 		return num2;
 	}
 
-	public static float InfoRow(TabletSkin skin, Transform host, float y, string label, IList<TagSpec> tags)
+	public static float InfoRow_Orig(TabletSkin skin, Transform host, float y, string label, IList<TagSpec> tags)
 	{
 		TextMeshProUGUI textMeshProUGUI = NewText(skin, host, "InfoLabel", 24f, y, 102f, 23f, FontLoader.FontRole.Noto_Sans, 16f, TabletStyle.INK, TextAlignmentOptions.MidlineLeft);
 		textMeshProUGUI.text = label;
@@ -237,7 +237,35 @@ public static class TabletUI
 		return num2 + 23f;
 	}
 
-	public static float InfoLine(TabletSkin skin, Transform host, float y, string label, string value)
+	public static float InfoRow(TabletSkin skin, Transform host, float y, string label, IList<TagSpec> tags)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[5];
+		__args[0] = skin;
+		__args[1] = host;
+		__args[2] = y;
+		__args[3] = label;
+		__args[4] = tags;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "InfoRow", 5);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = InfoRow_Orig((TabletSkin)__args[0], (Transform)__args[1], (float)__args[2], (string)__args[3], (IList<TagSpec>)__args[4]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (float)__result;
+	}
+
+	public static float InfoLine_Orig(TabletSkin skin, Transform host, float y, string label, string value)
 	{
 		if (!string.IsNullOrEmpty(label))
 		{
@@ -251,6 +279,34 @@ public static class TabletUI
 		textMeshProUGUI2.text = value;
 		AutoSize(textMeshProUGUI2);
 		return 23f;
+	}
+
+	public static float InfoLine(TabletSkin skin, Transform host, float y, string label, string value)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[5];
+		__args[0] = skin;
+		__args[1] = host;
+		__args[2] = y;
+		__args[3] = label;
+		__args[4] = value;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "InfoLine", 5);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = InfoLine_Orig((TabletSkin)__args[0], (Transform)__args[1], (float)__args[2], (string)__args[3], (string)__args[4]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (float)__result;
 	}
 
 	public static RectTransform RowRoot(Transform content, string name, float height)
@@ -270,7 +326,7 @@ public static class TabletUI
 		return rectTransform.gameObject;
 	}
 
-	public static TabletListRow ListRow(TabletSkin skin, Transform content, string name, string right, bool refused, Func<string> tooltip, Action onClick)
+	public static TabletListRow ListRow_Orig(TabletSkin skin, Transform content, string name, string right, bool refused, Func<string> tooltip, Action onClick)
 	{
 		RectTransform rectTransform = RowRoot(content, "Row", 30f);
 		Image image = rectTransform.gameObject.AddComponent<Image>();
@@ -303,7 +359,37 @@ public static class TabletUI
 		return tabletListRow;
 	}
 
-	public static RectTransform SubHeader(TabletSkin skin, Transform content, string text, float height, Sprite icon = null, Func<string> tooltip = null, Color? textColor = null)
+	public static TabletListRow ListRow(TabletSkin skin, Transform content, string name, string right, bool refused, Func<string> tooltip, Action onClick)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[7];
+		__args[0] = skin;
+		__args[1] = content;
+		__args[2] = name;
+		__args[3] = right;
+		__args[4] = refused;
+		__args[5] = tooltip;
+		__args[6] = onClick;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "ListRow", 7);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = ListRow_Orig((TabletSkin)__args[0], (Transform)__args[1], (string)__args[2], (string)__args[3], (bool)__args[4], (Func<string>)__args[5], (Action)__args[6]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (TabletListRow)__result;
+	}
+
+	public static RectTransform SubHeader_Orig(TabletSkin skin, Transform content, string text, float height, Sprite icon = null, Func<string> tooltip = null, Color? textColor = null)
 	{
 		RectTransform rectTransform = RowRoot(content, "SubHeader", height);
 		NewFlat(rectTransform, "Plate", 0f, 0f, 502f, height, TabletStyle.INK);
@@ -322,7 +408,37 @@ public static class TabletUI
 		return rectTransform;
 	}
 
-	public static RectTransform TextRow(TabletSkin skin, Transform content, string text, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft)
+	public static RectTransform SubHeader(TabletSkin skin, Transform content, string text, float height, Sprite icon = null, Func<string> tooltip = null, Color? textColor = null)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[7];
+		__args[0] = skin;
+		__args[1] = content;
+		__args[2] = text;
+		__args[3] = height;
+		__args[4] = icon;
+		__args[5] = tooltip;
+		__args[6] = textColor;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "SubHeader", 7);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = SubHeader_Orig((TabletSkin)__args[0], (Transform)__args[1], (string)__args[2], (float)__args[3], (Sprite)__args[4], (Func<string>)__args[5], (Color?)__args[6]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (RectTransform)__result;
+	}
+
+	public static RectTransform TextRow_Orig(TabletSkin skin, Transform content, string text, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft)
 	{
 		RectTransform rectTransform = RowRoot(content, "TextRow", 30f);
 		TextMeshProUGUI textMeshProUGUI = NewText(skin, rectTransform, "Text", 4f, 0f, 494f, 28f, FontLoader.FontRole.Noto_Sans, size, color, alignment);
@@ -330,6 +446,35 @@ public static class TabletUI
 		AutoSize(textMeshProUGUI);
 		NewFlat(rectTransform, "Separator", 0f, 28f, 502f, 2f, TabletStyle.ROW_SEPARATOR);
 		return rectTransform;
+	}
+
+	public static RectTransform TextRow(TabletSkin skin, Transform content, string text, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[6];
+		__args[0] = skin;
+		__args[1] = content;
+		__args[2] = text;
+		__args[3] = size;
+		__args[4] = color;
+		__args[5] = alignment;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TabletUI), "TextRow", 6);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TextRow_Orig((TabletSkin)__args[0], (Transform)__args[1], (string)__args[2], (float)__args[3], (Color)__args[4], (TextAlignmentOptions)__args[5]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (RectTransform)__result;
 	}
 
 	public static FooterRow FooterLine(TabletSkin skin, Transform footer, float y, string label, string value, Color? color = null)

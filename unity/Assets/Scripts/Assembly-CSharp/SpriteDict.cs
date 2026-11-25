@@ -208,7 +208,7 @@ public class SpriteDict : MonoBehaviour
 		}
 	}
 
-	public static List<string> GetPool(string prefix, int cap = int.MaxValue)
+	public static List<string> GetPool_Orig(string prefix, int cap = int.MaxValue)
 	{
 		string key = ((cap == int.MaxValue) ? prefix : (prefix + "#" + cap));
 		if (poolCache.TryGetValue(key, out var value))
@@ -239,13 +239,38 @@ public class SpriteDict : MonoBehaviour
 		return value;
 	}
 
+	public static List<string> GetPool(string prefix, int cap = int.MaxValue)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = prefix;
+		__args[1] = cap;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(SpriteDict), "GetPool", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = GetPool_Orig((string)__args[0], (int)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (List<string>)__result;
+	}
+
 	public Sprite ShowClientSprite(string key)
 	{
 		ClientSpriteVariety.OnClientShown(key);
 		return GetSprite(key);
 	}
 
-	public Sprite GetSprite(string key)
+	public Sprite GetSprite_Orig(string key)
 	{
 		if (spriteDictionary.TryGetValue(key, out var value))
 		{
@@ -253,6 +278,30 @@ public class SpriteDict : MonoBehaviour
 		}
 		Debug.LogWarning("Sprite Value not found for key in Dict: " + key);
 		return spriteDictionary[GetRandomScavSpriteName()];
+	}
+
+	public Sprite GetSprite(string key)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = key;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(SpriteDict), "GetSprite", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = GetSprite_Orig((string)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (Sprite)__result;
 	}
 
 	public static string GetRandomUpperSpriteName()

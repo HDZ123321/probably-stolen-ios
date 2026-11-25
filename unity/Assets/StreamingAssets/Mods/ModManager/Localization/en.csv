@@ -1,0 +1,62 @@
+# Mod Manager - English
+# key,value
+window_title,Mod Manager
+header_list,Installed mods
+label_list_summary,{0} installed, {1} enabled
+label_no_mods,No mods found in the Mods folder.
+label_no_selection,Select a mod on the left.
+state_enabled,enabled
+state_disabled,disabled
+state_error,error
+field_author,Author
+field_game_versions,Game versions
+field_state,State
+field_trust,Trust
+field_verdict,Verdict
+field_capabilities,Capabilities
+field_undeclared,Undeclared
+field_prerequisites,Prerequisites
+field_unlisted,Unlisted DLLs
+field_folder,Folder
+field_error,Error
+label_none,none
+label_not_scanned,Not scanned yet.
+label_no_findings,No findings.
+label_hard_flags,Hard flags
+label_findings,Findings
+button_refresh,Refresh
+button_report,Export report
+button_config,Open config
+button_close,Close
+button_copy_path,Copy folder path
+button_copy_report,Copy as text
+button_game_panel,Open game mod panel
+status_no_selection,Select a mod first.
+status_no_config,{0} has no settings.
+status_config_failed,Could not open the settings window for {0}.
+status_config_opened,Settings window opened.
+status_copied,Copied to the clipboard.
+status_no_game_panel,The game's mod panel is not available right now.
+status_report_failed,Could not write the report.
+status_report_failed_reason,Could not write the report: {0}
+status_report_written,Report written to {0}
+option_hotkey,Open the mod manager
+option_hotkey_tip,Key that opens the mod manager window.
+option_show_disabled,Show disabled mods
+option_show_disabled_tip,Also list mods that are installed but turned off.
+option_show_workshop,Show Workshop mods
+option_show_workshop_tip,Also list mods that came from the Workshop.
+option_verbose,Verbose detail
+option_verbose_tip,Show the full scan report in the exported file.
+option_max_findings,Findings shown
+option_max_findings_tip,How many scan findings are listed per mod.
+section_keys,Mod Manager
+cap_files,Files
+cap_network,Network
+cap_process,Process
+cap_dynamic_code,Dynamic code
+cap_native,Native code
+cap_reflection_external,External reflection
+cap_steam,Steam
+cap_steam_auth,Steam auth
+cap_threads,Threads

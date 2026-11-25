@@ -1338,7 +1338,7 @@ public class BargainUIManager : MonoBehaviour
 		return true;
 	}
 
-	public string GetBargainTooltip(BargainType type, int percent)
+	public string GetBargainTooltip_Orig(BargainType type, int percent)
 	{
 		int bargainSuccessChance = GetBargainSuccessChance(type, percent);
 		if (!BargainUsesRoll(type))
@@ -1363,6 +1363,31 @@ public class BargainUIManager : MonoBehaviour
 			localizedMechanic = localizedMechanic + "\n\n" + LocHelper.GetLocalizedMechanic("mech_bargain_deal_maker_bonus", dealMakerBonus);
 		}
 		return localizedMechanic;
+	}
+
+	public string GetBargainTooltip(BargainType type, int percent)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = type;
+		__args[1] = percent;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "GetBargainTooltip", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = GetBargainTooltip_Orig((BargainType)__args[0], (int)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (string)__result;
 	}
 
 	private static float GetBadBargainPenalty(int percent)
@@ -1618,7 +1643,7 @@ public class BargainUIManager : MonoBehaviour
 		return d.NextDialogue().SetText("CLIENT", lines[RNG.GetRandomInt(0, lines.Count - 1)]);
 	}
 
-	public void OpenUI()
+	public void OpenUI_Orig()
 	{
 		if (!(uiObject == null))
 		{
@@ -1629,6 +1654,28 @@ public class BargainUIManager : MonoBehaviour
 			EmporiumAudioPlayer.Instance.PlayMatched();
 			TutorialUIManager.Instance.OnBargainUIOpened();
 		}
+	}
+
+	public void OpenUI()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "OpenUI", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OpenUI_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void CloseUI()
@@ -1656,7 +1703,7 @@ public class BargainUIManager : MonoBehaviour
 		}
 	}
 
-	private void DockToTablet()
+	private void DockToTablet_Orig()
 	{
 		GameObject gameObject = ((NegociationUIManager.Instance != null) ? NegociationUIManager.Instance.uiObject : null);
 		if (!(gameObject == null))
@@ -1677,5 +1724,27 @@ public class BargainUIManager : MonoBehaviour
 			follower.SetTarget(rectTransform, 1f, x);
 			dock.tablet = rectTransform;
 		}
+	}
+
+	private void DockToTablet()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(BargainUIManager), "DockToTablet", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				DockToTablet_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 }

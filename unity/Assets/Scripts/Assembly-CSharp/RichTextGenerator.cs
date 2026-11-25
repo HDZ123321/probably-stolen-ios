@@ -19,7 +19,7 @@ public class RichTextGenerator
 		return "<u>" + text + "</u>";
 	}
 
-	public static RichText InsertItemInOtherItem(GameItem sourceItem, GameItem targetItem, bool canInsert, RichTextBuilder customBuilder = null)
+	public static RichText InsertItemInOtherItem_Orig(GameItem sourceItem, GameItem targetItem, bool canInsert, RichTextBuilder customBuilder = null)
 	{
 		if (customBuilder == null)
 		{
@@ -37,6 +37,33 @@ public class RichTextGenerator
 			customBuilder.Add(LocHelper.GetLocalizedMechanic("mech_drag_cant_insert", displayName, displayName2), RenderHandler.ColorPalette.Red);
 		}
 		return customBuilder.Build();
+	}
+
+	public static RichText InsertItemInOtherItem(GameItem sourceItem, GameItem targetItem, bool canInsert, RichTextBuilder customBuilder = null)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[4];
+		__args[0] = sourceItem;
+		__args[1] = targetItem;
+		__args[2] = canInsert;
+		__args[3] = customBuilder;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(RichTextGenerator), "InsertItemInOtherItem", 4);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = InsertItemInOtherItem_Orig((GameItem)__args[0], (GameItem)__args[1], (bool)__args[2], (RichTextBuilder)__args[3]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (RichText)__result;
 	}
 
 	public static RichText UseItemOnOtherItem(GameItem sourceItem, GameItem targetItem, SlotMarker targetSlot, bool canInsert, RichTextBuilder customBuilder = null)

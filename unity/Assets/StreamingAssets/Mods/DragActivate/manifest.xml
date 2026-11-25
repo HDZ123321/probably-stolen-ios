@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>dragactivate</ID>
+  <Name>Drag to Activate / 拖拽启用</Name>
+  <Author>YG</Author>
+  <ModVersion>1.0.0</ModVersion>
+  <Description>Drag a mod row from the inactive column onto the active column to enable it, or from the active column onto the inactive column to switch it off. Reordering inside the active column keeps working as before.</Description>
+  <Assemblies />
+  <Capabilities />
+</Mod>

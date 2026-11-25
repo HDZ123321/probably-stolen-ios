@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace SmartInventoryArrange;
+
+internal static class RussianText
+{
+	private static readonly Dictionary<string, string> Texts = new Dictionary<string, string>(StringComparer.Ordinal)
+	{
+		["Do not rotate items; keep vanilla orientation"] = "Не вращать предметы: исходная ориентация",
+		["Keep-in-Place Arrange"] = "Сортировка с сохранением мест",
+		["Show “Keep-in-Place Arrange”"] = "Показывать «Сортировка с сохранением мест»",
+		["Items kept in place"] = "Предметы, оставляемые на месте",
+		["Automatic features"] = "Автоматические функции",
+		["Prompts"] = "Подсказки",
+		["Keep selected items in place in Keep-in-Place Arrange"] = "Оставлять выбранные предметы на месте при сортировке с сохранением мест",
+		["Did you know?\nPress {0} to open this mod's settings.\nBesides Smart Arrange in the right-click menu, you can bind shortcuts for one-key arranging and undo, keep items in their vanilla orientation, and use Keep-in-Place Arrange.\nThis tip appears only once."] = "Знаете ли вы?\nНажмите {0}, чтобы открыть настройки мода.\nПомимо умной сортировки в меню правой кнопки мыши, можно назначить клавиши для сортировки и отмены, сохранять исходную ориентацию предметов и использовать «Сортировка с сохранением мест».\nЭта подсказка появляется только один раз.",
+		["Last forced placement undone."] = "Последнее принудительное размещение отменено.",
+		["Hold Alt to force placement"] = "Принудительное размещение с Alt",
+		["Hold Alt as you release the item to place it at the position and orientation you chose. Blocking items move out of the way; if it still does not fit, nothing moves. When you arrange later, whether this item moves depends on the selected mode, just like any other item."] = "Удерживайте Alt, отпуская предмет: он займёт выбранное место в выбранной ориентации, а мешающие предметы сдвинутся. Если места всё равно не хватит, ничего не переместится. При следующей сортировке этот предмет, как и остальные, может переместиться в зависимости от выбранного режима.",
+		["An arrangement is already running; items stayed in place."] = "Сортировка уже выполняется; предметы остались на месте.",
+		["Placed at the requested position."] = "Размещено в указанном месте.",
+		["No valid layout at the requested position; items stayed in place."] = "Для указанного места не найдено подходящее размещение; предметы остались на месте.",
+		["Placement cancelled."] = "Размещение отменено.",
+		["Placement failed; search the game log for SIA_SORT_ERROR."] = "Размещение не удалось. Найдите SIA_SORT_ERROR в журнале игры.",
+		["After putting items in, automatically arranges that container or the current page using the selected mode. Works with closed containers and never moves items between pages."] = "После помещения предметов контейнер или текущая вкладка сортируется в выбранном режиме. Работает и с закрытыми контейнерами, не перемещая предметы между вкладками.",
+		["Arrange after putting items in"] = "Сортировать после помещения предметов",
+		["Only arranges the receiving container or page, including closed containers that are still loaded."] = "Сортирует только контейнер или вкладку, куда попали предметы, даже если контейнер закрыт, но всё ещё загружен.",
+		["Show version update notices"] = "Показывать уведомления об обновлениях",
+		["New features or major updates are briefly shown at the top of the screen. Each notice appears only once."] = "Новые функции и крупные обновления кратко показываются в верхней части экрана. Каждое уведомление появляется только один раз.",
+		["Mod update"] = "Обновление мода",
+		["New: Compact layouts are here!"] = "Новая компактная раскладка уже доступна!",
+		["No-rotation sorting has been rewritten: it leaves fewer gaps, so more items can fit in the same space."] = "Сортировка без вращения переработана: пустот меньше, и на том же месте помещается больше предметов.",
+		["The layout may look different. If you don't like it, you can undo the sort. Please leave a comment and tell me how it works for you!"] = "Раскладка может выглядеть иначе. Если результат не понравится, отмените сортировку. Расскажите в комментариях, как она работает у вас!",
+		["New: Choose what stays in place"] = "Новое: выбирайте, что оставить на месте",
+		["Keep machines, boxes, or any item type in place when arranging. Press F6 → “Choose items to keep in place” to set your rules."] = "Оставляйте машины, ящики и любые виды предметов на месте при сортировке. Нажмите F6 → «Выбрать оставляемые предметы», чтобы настроить правила.",
+		["(“Keep Containers and Machines in Place” is now “Keep-in-Place Arrange”.)"] = "(«Сортировка с сохранением мест контейнеров и машин» теперь называется «Сортировка с сохранением мест».)",
+		["New: arrange after putting items in. Only the receiving container or page is arranged; items stay on their own pages. Enable it in the mod settings."] = "Новое: сортировка после помещения предметов. Сортируется только контейнер или вкладка, куда попали предметы; перемещения между вкладками нет. Включается в настройках мода.",
+		["This notice appears only once."] = "Это уведомление появляется только один раз.",
+		["Did you know?"] = "Знаете ли вы?",
+		["Do not rotate items when arranging"] = "Не вращать при сортировке",
+		["Did you know? Except for firearms, all items (such as meat and syringes) can keep their vanilla orientation instead of being turned upright. This update greatly improves the results of this arrangement mode.\nPress {0} to open settings and enable \"Do not rotate items; keep vanilla orientation\".\nThis tip appears only once. This feature is still being improved. Please try it and leave your feedback. Thank you!"] = "Знаете ли вы? Все предметы, кроме огнестрельного оружия (например, мясо и шприцы), могут сохранять исходную ориентацию из игры, а не поворачиваться вертикально. Это обновление значительно улучшает результат такой сортировки.\nНажмите {0}, откройте настройки и включите «Не вращать предметы: исходная ориентация».\nЭта подсказка появляется только один раз. Функция ещё совершенствуется. Попробуйте её и оставьте отзыв. Спасибо!",
+		["Smart Inventory Arrange Settings"] = "Настройки умной сортировки",
+		["Completed"] = "Готово",
+		["Arranging container {0}/{1}…"] = "Сортировка контейнера {0}/{1}…",
+		["Arrange · "] = "Сортировка · ",
+		["Make room · "] = "Освобождение места · ",
+		["Hotkey"] = "Горячие клавиши",
+		["Right-click Menu"] = "Контекстное меню",
+		["Other"] = "Прочее",
+		["Enable arrange hotkey"] = "Включить горячую клавишу сортировки",
+		["Arrange hotkey"] = "Клавиша сортировки",
+		["Undo arrange hotkey"] = "Клавиша отмены",
+		["Last arrangement undone."] = "Последняя сортировка отменена.",
+		["Last automatic room-making undone."] = "Последнее освобождение места отменено.",
+		["Could not undo automatic room-making; see the log."] = "Не удалось отменить освобождение места; см. журнал.",
+		["Undo unavailable: reopen the affected containers; their grids must be unchanged."] = "Откройте затронутые контейнеры. Их сетки не должны быть изменены.",
+		["Undo unavailable: an item involved in room-making changed."] = "Отмена недоступна: затронутый предмет изменился.",
+		["Undo unavailable: an original slot is occupied or no longer accepts the item."] = "Отмена недоступна: прежнее место занято или недоступно.",
+		["Undo did not complete; see the log."] = "Отмена не завершена; см. журнал.",
+		["Mode"] = "Режим",
+		["Scope"] = "Область",
+		["Smart Arrange"] = "Умная сортировка",
+		["Keep Container Layout"] = "Сортировка с сохранением мест",
+		["Keep Containers & Machines"] = "Сортировка с сохранением мест",
+		["Show “Keep Containers & Machines”"] = "Показывать «Сортировка с сохранением мест»",
+		["With \"Keep Containers & Machines\" selected, containers with storage windows, machines, chargers, batteries and energy arrays stay in place; other items are arranged around them."] = "При выборе «Сортировка с сохранением мест» контейнеры с окном хранения, машины, зарядные устройства, батареи и энергетические массивы остаются на месте; остальные предметы сортируются вокруг них.",
+		["Open this window"] = "Клавиша открытия окна",
+		["Show arrange prompts"] = "Показывать подсказки при сортировке",
+		["Off: items are preferably arranged upright. On: items keep their vanilla default orientation. Firearms are excluded."] = "Если выключено, предпочтительна вертикальная укладка. Если включено, сохраняется исходная ориентация из игры. Огнестрельное оружие — исключение.",
+		["To undo the last room-making operation, choose “Undo Arrange” from the right-click menu or use your bound undo hotkey."] = "Чтобы отменить последнее освобождение места, выберите «Отменить сортировку» в меню правой кнопки мыши или используйте назначенную клавишу отмены.",
+		["If items fit, they are placed without moving existing items. Otherwise, drop them anywhere in an open container to rearrange and make room; anything that still does not fit stays at the source."] = "Если места хватает, предметы помещаются без перемещения остальных. Иначе перетащите их в любое место открытого контейнера — мод пересортирует содержимое и освободит место. То, что не поместится, останется на прежнем месте.",
+		["Shows room-making progress and results, independently of arrange prompts."] = "Показывает ход и результат освобождения места независимо от подсказок при сортировке.",
+		["Keep containers and machines in place in preserve mode"] = "Не перемещать контейнеры и машины в режиме сохранения",
+		["Containers with storage windows, machines, chargers, batteries and energy arrays stay in place."] = "Контейнеры с окном хранения, машины, зарядные устройства, батареи и энергетические массивы остаются на месте.",
+		["Preserve Containers"] = "Сортировка с сохранением мест",
+		["Container under cursor"] = "Под курсором",
+		["All open containers"] = "Все открытые контейнеры",
+		["Show “Keep Container Layout”"] = "Показывать «Сортировка с сохранением мест»",
+		["Put mod options at top of menu"] = "Пункты мода в начале меню",
+		["Open this window (default F6)"] = "Открыть окно (стандарт: F6)",
+		["Do not rotate items when arranging (vanilla orientation)"] = "Не вращать при сортировке (исходная ориентация)",
+		["Items are normally rotated upright to save space. When enabled, they stay in their vanilla orientation. Firearms are excluded."] = "Обычно предметы ставятся вертикально для экономии места. При включении сохраняется исходная ориентация. Огнестрельное оружие — исключение.",
+		["Make room if dropped items don't fit"] = "Освобождать место, если предметы не помещаются",
+		["If items fit directly, nothing moves. If they don't, there is no need to clear a large space first: drop them anywhere inside the container and the mod will rearrange things to fit them in. Only works with open containers. When dropping multiple items, it tries to fit them all; any that don't fit remain in their original location."] = "Если предметы помещаются сразу, ничего не перемещается. Если места не хватает, заранее освобождать большой участок не нужно: перетащите предметы в любое место внутри контейнера — мод сам упорядочит содержимое и поместит их внутрь. Работает только с открытыми контейнерами. При переносе нескольких предметов мод постарается вместить все; то, что не поместится, останется на прежнем месте.",
+		["Show prompts when making room"] = "Показывать подсказки при освобождении места",
+		["Experimental: Make room if dropped items don't fit"] = "Эксперимент: Освобождать место, если предметы не помещаются",
+		["Experimental: Do not rotate items when arranging (vanilla orientation)"] = "Эксперимент: Не вращать при сортировке (исходная ориентация)",
+		["Settings window hotkey"] = "Клавиша настроек",
+		["Show arrange notifications"] = "Показывать уведомления о сортировке",
+		["Experimental: make room when dropping items"] = "Эксперимент: освобождать место при переносе",
+		["make room when dropping items"] = "освобождать место при переносе",
+		["Show automatic insertion status"] = "Показывать состояние переноса",
+		["Shows the processing stage by the target title, independently of notifications."] = "Показывает этап обработки рядом с заголовком контейнера, независимо от уведомлений.",
+		["Waiting to make room…"] = "Ожидание освобождения места…",
+		["Trying to make room…"] = "Попытка освободить место…",
+		["Making room and inserting items…"] = "Освобождение места и перенос предметов…",
+		["Inserted {0} units; {1} remain at the source."] = "Перенесено: {0} ед.; осталось на прежнем месте: {1} ед.",
+		["Inserted {0} units."] = "Перенесено: {0} ед.",
+		["Waiting…"] = "Ожидание…",
+		["Reading items…"] = "Чтение предметов…",
+		["Finding layout…"] = "Поиск раскладки…",
+		["Inserting items…"] = "Перенос предметов…",
+		["Some items were inserted; the rest remain at the source."] = "Часть предметов перенесена; остальные остались в исходном контейнере.",
+		["No layout found in this attempt; items remain at the source."] = "В этой попытке раскладка не найдена; предметы остались в исходном контейнере.",
+		["Insertion failed; this step was rolled back. Search the log for SIA_SORT_ERROR."] = "Ошибка переноса; этот шаг отменён. Найдите SIA_SORT_ERROR в журнале.",
+		["Insertion failed; search the log for SIA_SORT_ERROR."] = "Ошибка переноса; найдите SIA_SORT_ERROR в журнале.",
+		["Inventory or state changed; automatic insertion cancelled."] = "Содержимое или состояние изменилось; автоматический перенос отменён.",
+		["Open grid containers only. Makes room on demand; leftovers stay at the source. Use Undo Arrange to undo the last successful room-making operation."] = "Только открытые сеточные контейнеры. Остаток остаётся на месте. Последнее освобождение места можно отменить командой отмены сортировки.",
+		["Items inserted with automatic room-making."] = "Предметы помещены с автоматическим освобождением места.",
+		["Experimental"] = "Эксперимент",
+		["use vanilla default item orientation"] = "исходная ориентация предметов",
+		["Change"] = "Смена",
+		["Clear"] = "Убрать",
+		["Reset"] = "Сброс",
+		["Reset All"] = "Сбросить всё",
+		["Close"] = "Закрыть",
+		["Changes are saved automatically"] = "Изменения сохраняются автоматически",
+		["Press key"] = "Клавиша…",
+		["Press key… Esc cancels"] = "Клавиша… Esc — отмена",
+		["Unbound"] = "Не задана",
+		["Save failed; session settings remain active."] = "Ошибка сохранения; настройки действуют до конца сеанса.",
+		["Save or menu refresh failed; see mod log."] = "Ошибка сохранения или обновления меню; см. журнал мода.",
+		["Invalid or duplicate shortcut. Choose another key combination."] = "Недопустимая или занятая клавиша. Выберите другое сочетание.",
+		["Settings shortcut"] = "Клавиша настроек",
+		["Arrangement shortcut"] = "Клавиша сортировки",
+		["Arrange mode"] = "Режим сортировки",
+		["Experimental: native default orientation"] = "Эксперимент: исходная ориентация предметов",
+		["Movable items only. Firearms may rotate for vertical interlocking; other items use their default orientation. Preserves layout if no candidate fits."] = "Только для перемещаемых предметов. Огнестрельное оружие может поворачиваться для плотной вертикальной укладки; остальные предметы сохраняют исходную ориентацию. Если подходящая раскладка не найдена, сохраняется прежняя.",
+		["Movable items only; preserves layout if no matching candidate is found."] = "Только для перемещаемых предметов. Если подходящая раскладка не найдена, сохраняется исходная.",
+		["Show arrangement notifications"] = "Показывать уведомления о сортировке",
+		["Default off. Controls all arrangement notifications; errors remain logged."] = "По умолчанию выключено. Управляет всеми уведомлениями о сортировке; ошибки по-прежнему записываются в журнал.",
+		["Arrangement shortcut scope"] = "Область действия клавиши сортировки",
+		["All open / under mouse; default keeps batch behavior."] = "Все открытые контейнеры / под курсором. По умолчанию сохраняется пакетная сортировка.",
+		["Place mod actions at the top"] = "Пункты мода в начале меню",
+		["Off preserves the original menu order."] = "Если выключено, сохраняется исходный порядок меню.",
+		["Enable arrangement shortcut"] = "Включить горячую клавишу сортировки",
+		["Arranges currently open eligible grid inventories."] = "Сортирует открытые сеточные контейнеры, в которых разрешена сортировка.",
+		["Show Preserve Containers action"] = "Показывать «Сортировка с сохранением мест»",
+		["Off adds only Smart Arrange to the context menu."] = "Если выключено, мод добавляет в контекстное меню только умную сортировку.",
+		["Keep containers in Preserve Containers mode"] = "Фиксировать контейнеры в режиме сохранения",
+		["Containers with an internal window and energy arrays remain fixed in preserve mode."] = "В режиме сохранения контейнеры с внутренним окном и энергетические массивы остаются на своих местах.",
+		["Detailed arrangement exports"] = "Подробный экспорт диагностики",
+		["Troubleshooting only. Eight bounded input/log slots; default off; does not control screen notifications."] = "Только для диагностики: восемь наборов входных данных и журналов с ограничением размера. По умолчанию выключено; не управляет уведомлениями на экране.",
+		["Measure arrangement phases"] = "Записывать время этапов сортировки",
+		["One compact timing line per arrangement; default off; does not control screen notifications."] = "Одна строка со временем этапов на каждую сортировку. По умолчанию выключено; не управляет уведомлениями на экране.",
+		["An arrangement is already running."] = "Сортировка уже выполняется.",
+		["No sortable container under the mouse; nothing arranged."] = "Под курсором нет подходящего контейнера. Сортировка не выполнена.",
+		["No open sortable grid inventories."] = "Нет открытых сеточных контейнеров, доступных для сортировки.",
+		["Arranging…"] = "Сортировка…",
+		["Arrangement applied"] = "Сортировка завершена",
+		["Layout unchanged; more search is available"] = "Раскладка не изменилась; поиск можно продолжить",
+		["Layout unchanged; current search finished"] = "Раскладка не изменилась; текущий поиск завершён",
+		["No fresh complete layout; original retained"] = "Новая полная раскладка не найдена; исходная сохранена",
+		["No movable items; layout unchanged"] = "Нет перемещаемых предметов; раскладка не изменилась",
+		["Inventory/state changed; operation cancelled"] = "Содержимое или состояние изменилось; операция отменена",
+		["Target closed or operation invalidated; cancelled"] = "Контейнер закрыт или операция утратила актуальность; отменено",
+		["This inventory cannot be sorted"] = "Сортировка этого контейнера недоступна",
+		["Arrangement failed; search game log for SIA_SORT_ERROR"] = "Ошибка сортировки. Найдите SIA_SORT_ERROR в журнале игры"
+	};
+
+	internal static string Translate(string english)
+	{
+		if (Texts.TryGetValue(english, out string value))
+		{
+			return value;
+		}
+		Match match = Regex.Match(english, "^Container ([0-9]+/[0-9]+): (.*)$");
+		if (match.Success)
+		{
+			return "Контейнер " + match.Groups[1].Value + ": " + Translate(match.Groups[2].Value);
+		}
+		Match match2 = Regex.Match(english, "^Auto-arranged ([0-9]+) containers?\\.$");
+		if (match2.Success)
+		{
+			return "Автосортировка: обработано контейнеров — " + match2.Groups[1].Value + ".";
+		}
+		Match match3 = Regex.Match(english, "^Queued ([0-9]+) containers\\.$");
+		if (match3.Success)
+		{
+			return "Контейнеров в очереди: " + match3.Groups[1].Value + ".";
+		}
+		Match match4 = Regex.Match(english, "^Container ([0-9]+/[0-9]+) closed or invalid; skipped\\.$");
+		if (match4.Success)
+		{
+			return "Контейнер " + match4.Groups[1].Value + " закрыт или недоступен; пропущен.";
+		}
+		return english;
+	}
+}

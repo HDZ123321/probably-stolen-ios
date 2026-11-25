@@ -71,7 +71,7 @@ public class MapUIManager : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	private void Update_Orig()
 	{
 		if (StoreUIManager.Instance.storeCreditDisplay.creditDisplayText.IsActive())
 		{
@@ -88,6 +88,28 @@ public class MapUIManager : MonoBehaviour
 				Debug.LogError($"[MapUIManager] '{Current.Id}' Tick threw: {arg}");
 			}
 		}
+	}
+
+	private void Update()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MapUIManager), "Update", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				Update_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void OpenUI()

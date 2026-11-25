@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>reputation_pop</ID>
+  <Name>声望飘字 Reputation Pop</Name>
+  <Author>User</Author>
+  <ModVersion>1.1.0</ModVersion>
+  <Description>Pops a faction-colored number (e.g. +0.5) after every trade. 每次交易后弹出带阵营颜色的声望变化数字。</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities />
+</Manifest>

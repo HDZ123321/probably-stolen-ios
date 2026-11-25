@@ -632,7 +632,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		return child?.MayHaveValidInventorySlot(item) ?? false;
 	}
 
-	public SlotMarker TryFindOneValidInventorySlot(GameItem item)
+	public SlotMarker TryFindOneValidInventorySlot_Orig(GameItem item)
 	{
 		foreach (GraphNodeStorage child in children)
 		{
@@ -643,6 +643,30 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 			}
 		}
 		return null;
+	}
+
+	public SlotMarker TryFindOneValidInventorySlot(GameItem item)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = item;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItem), "TryFindOneValidInventorySlot", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TryFindOneValidInventorySlot_Orig((GameItem)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (SlotMarker)__result;
 	}
 
 	public abstract void Destroy();
@@ -1310,7 +1334,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		return parentInventory.GetIncompleteItemInventorySlot(this);
 	}
 
-	public GameItem GetSplitItem(int requestedAmount)
+	public GameItem GetSplitItem_Orig(int requestedAmount)
 	{
 		unitCount -= requestedAmount;
 		Validate();
@@ -1320,7 +1344,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 			base.onSlotChangeAmountItemFunc?.Invoke(this, parentInventory, parentInventory.GetIncompleteItemInventorySlot(this));
 			parentInventory?.onSlotChangeAmountItemFunc?.Invoke(this, parentInventory, parentInventory.GetIncompleteItemInventorySlot(this));
 		}
-		GameItem gameItem = DirectoryMaster.Item(identifier);
+		GameItem gameItem = SmartInventoryArrange.SmartInsertSplitCreated.CreateSplit(identifier, true);
 		gameItem.unitCount = requestedAmount;
 		gameItem?.onChangeAmountItemFunc?.Invoke(gameItem);
 		if (gameItem?.parentInventory != null)
@@ -1330,6 +1354,30 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		}
 		OverlayHandler.current.UpdateInventoryStateUI();
 		return gameItem;
+	}
+
+	public GameItem GetSplitItem(int requestedAmount)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = requestedAmount;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItem), "GetSplitItem", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = GetSplitItem_Orig((int)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (GameItem)__result;
 	}
 
 	public bool CheckIsStateValid(GameInventory parentInventory, SlotMarker slot, GridShape tempShape, TagSystem itemState)

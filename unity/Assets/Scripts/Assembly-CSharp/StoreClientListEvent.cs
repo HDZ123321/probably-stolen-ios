@@ -28,7 +28,7 @@ public class StoreClientListEvent
 
 	private static readonly LocalizedLines farmerOfferLines = LocalizedLines.Dialogue("dialog_farmer_seed_1", "dialog_farmer_seed_2", "dialog_farmer_seed_3", "dialog_farmer_seed_4");
 
-	public static StoreClient CreateIceMiner()
+	public static StoreClient CreateIceMiner_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "iceMiner";
@@ -60,6 +60,29 @@ public class StoreClientListEvent
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateIceMiner()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListEvent), "CreateIceMiner", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateIceMiner_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	public static StoreClient CreateForeman()
@@ -132,7 +155,7 @@ public class StoreClientListEvent
 		return storeClient;
 	}
 
-	public static StoreClient CreatePanicBuyerClient()
+	public static StoreClient CreatePanicBuyerClient_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "panicBuyer";
@@ -173,6 +196,29 @@ public class StoreClientListEvent
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreatePanicBuyerClient()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListEvent), "CreatePanicBuyerClient", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreatePanicBuyerClient_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	public static StoreClient CreateCorporateBuyerClient()
@@ -280,7 +326,7 @@ public class StoreClientListEvent
 		return storeClient;
 	}
 
-	public static StoreClient CreatePharmacistClient()
+	public static StoreClient CreatePharmacistClient_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "pharmacist";
@@ -299,7 +345,30 @@ public class StoreClientListEvent
 		return storeClient;
 	}
 
-	public static StoreClient CreateFarmerSeedClient()
+	public static StoreClient CreatePharmacistClient()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListEvent), "CreatePharmacistClient", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreatePharmacistClient_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateFarmerSeedClient_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "farmerSeedBuyer";
@@ -331,6 +400,29 @@ public class StoreClientListEvent
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateFarmerSeedClient()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListEvent), "CreateFarmerSeedClient", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateFarmerSeedClient_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	public static StoreClient CreateLynchingCitizen()
@@ -492,7 +584,7 @@ public class StoreClientListEvent
 		return storeClient;
 	}
 
-	public static StoreClient CreateClinicVolunteerClient()
+	public static StoreClient CreateClinicVolunteerClient_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "clinicVolunteer";
@@ -533,5 +625,28 @@ public class StoreClientListEvent
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateClinicVolunteerClient()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListEvent), "CreateClinicVolunteerClient", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateClinicVolunteerClient_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 }

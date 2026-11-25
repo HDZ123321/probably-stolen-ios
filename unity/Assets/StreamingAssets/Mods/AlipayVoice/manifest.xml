@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>alipay_voice</ID>
+  <Name>支付宝/微信到账语音</Name>
+  <Author>白沫</Author>
+  <ModVersion>1.4.0</ModVersion>
+  <Description>收到钱时播报「支付宝到账 X 元」或「微信支付收款 X 元」，金额按中文读法自动拼接。可调播报音量（模组设置和游戏「选项 → 语音播报」两处都能调，默认 80%，片段已做响度提升，最大音量比之前更响）：拖动滑块时实时生效，松手后自动试听「支付宝到账 99 元」；试听中再次拖动会立刻停止，松手后重新试听。开场白、停顿、读速、语音模式均可在设置里调。</Description>
+  <GameVersions>
+    <Version>0.46</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities />
+</Manifest>

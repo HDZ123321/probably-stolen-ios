@@ -139,7 +139,7 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	private void CreateWindow()
+	private void CreateWindow_Orig()
 	{
 		if (CustomUIManager.Instance == null)
 		{
@@ -183,6 +183,28 @@ public class NegociationUIManager : MonoBehaviour
 		uiObject.SetActive(value: false);
 	}
 
+	private void CreateWindow()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "CreateWindow", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				CreateWindow_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
 	private void HideConfirmPanel()
 	{
 		if (frame != null && frame.confirmRoot != null)
@@ -205,7 +227,7 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	public void OpenUI()
+	public void OpenUI_Orig()
 	{
 		if (!(uiObject == null))
 		{
@@ -226,6 +248,28 @@ public class NegociationUIManager : MonoBehaviour
 				EmporiumAudioPlayer.Instance.PlayMatched();
 			}
 		}
+	}
+
+	public void OpenUI()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OpenUI", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OpenUI_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void ToggleUI()
@@ -337,7 +381,7 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	private static string SectionTitle(StoreClient storeClient)
+	private static string SectionTitle_Orig(StoreClient storeClient)
 	{
 		if (storeClient == null)
 		{
@@ -353,6 +397,30 @@ public class NegociationUIManager : MonoBehaviour
 			StoreClient.ClientIntent.GUNSMITH => LocHelper.GetLocalizedUI("ui_nego_title_gunsmith"), 
 			_ => "", 
 		};
+	}
+
+	private static string SectionTitle(StoreClient storeClient)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = storeClient;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "SectionTitle", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = SectionTitle_Orig((StoreClient)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (string)__result;
 	}
 
 	public List<GameItem> GetSellableItem()
@@ -529,7 +597,7 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	private void RefreshClientHeader(StoreClient storeClient)
+	private void RefreshClientHeader_Orig(StoreClient storeClient)
 	{
 		if (storeClient == null)
 		{
@@ -549,7 +617,30 @@ public class NegociationUIManager : MonoBehaviour
 		WildNetworkUI.SetRect(frame.clientName.rectTransform, 48f, 70f + (flag ? 0f : 13f), 530f, 26f);
 	}
 
-	private void RefreshBargainControl()
+	private void RefreshClientHeader(StoreClient storeClient)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = storeClient;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "RefreshClientHeader", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				RefreshClientHeader_Orig((StoreClient)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private void RefreshBargainControl_Orig()
 	{
 		StoreClient storeClient = Client();
 		bool flag = storeClient != null && storeClient.isBargainAvailable && !MapUIManager.Instance.isOutside && PlayerStore.Instance.isBargainIntroduced && !StartingPerk.IsAwfulNegotiator();
@@ -575,7 +666,29 @@ public class NegociationUIManager : MonoBehaviour
 		frame.bargainImage.overrideSprite = (flag2 ? frame.bargainActive : (flag3 ? frame.bargainHover : null));
 	}
 
-	private string BuildSignature(StoreClient storeClient)
+	private void RefreshBargainControl()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "RefreshBargainControl", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				RefreshBargainControl_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private string BuildSignature_Orig(StoreClient storeClient)
 	{
 		StringBuilder stringBuilder = new StringBuilder();
 		stringBuilder.Append(mode).Append('|').Append(storeClient?.GetHashCode() ?? 0)
@@ -675,7 +788,31 @@ public class NegociationUIManager : MonoBehaviour
 		return stringBuilder.ToString();
 	}
 
-	private void Rebuild(StoreClient storeClient)
+	private string BuildSignature(StoreClient storeClient)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = storeClient;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildSignature", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = BuildSignature_Orig((StoreClient)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (string)__result;
+	}
+
+	private void Rebuild_Orig(StoreClient storeClient)
 	{
 		float verticalNormalizedPosition = frame.scroll.verticalNormalizedPosition;
 		frame.infoHost.gameObject.SetActive(value: true);
@@ -723,7 +860,30 @@ public class NegociationUIManager : MonoBehaviour
 		frame.scroll.verticalNormalizedPosition = (float.IsNaN(verticalNormalizedPosition) ? 1f : verticalNormalizedPosition);
 	}
 
-	private float BuildInfoBlock(StoreClient storeClient)
+	private void Rebuild(StoreClient storeClient)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = storeClient;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "Rebuild", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				Rebuild_Orig((StoreClient)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private float BuildInfoBlock_Orig(StoreClient storeClient)
 	{
 		float num = 0f;
 		List<TabletUI.TagSpec> list = new List<TabletUI.TagSpec>();
@@ -770,7 +930,31 @@ public class NegociationUIManager : MonoBehaviour
 		return num - 8f;
 	}
 
-	private float BuildBuying(StoreClient storeClient, bool locked)
+	private float BuildInfoBlock(StoreClient storeClient)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = storeClient;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildInfoBlock", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = BuildInfoBlock_Orig((StoreClient)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (float)__result;
+	}
+
+	private float BuildBuying_Orig(StoreClient storeClient, bool locked)
 	{
 		float result = BuildInfoBlock(storeClient);
 		List<GameItem> ownedBackInvItems = GetOwnedBackInvItems();
@@ -797,6 +981,31 @@ public class NegociationUIManager : MonoBehaviour
 		primaryButton = TabletUI.BigButton(frame, frame.buttonHost, 153f, 0f, label, OnSellAllClick);
 		primaryButton.SetInteractable(sellableBackInvItems.Count > 0 && !locked);
 		return result;
+	}
+
+	private float BuildBuying(StoreClient storeClient, bool locked)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = storeClient;
+		__args[1] = locked;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildBuying", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = BuildBuying_Orig((StoreClient)__args[0], (bool)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (float)__result;
 	}
 
 	private static bool IsDonationClient(StoreClient storeClient)
@@ -839,7 +1048,7 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	private void BuildSelling(StoreClient storeClient, bool locked)
+	private void BuildSelling_Orig(StoreClient storeClient, bool locked)
 	{
 		List<GameItem> nonOwnedBackInvItems = GetNonOwnedBackInvItems();
 		bool flag = storeClient.isOfferWholesale && EmporiumEntry.Instance.GetAllNonOwendItemCount() != 0;
@@ -880,7 +1089,31 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	public void OnBuyAllClick()
+	private void BuildSelling(StoreClient storeClient, bool locked)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = storeClient;
+		__args[1] = locked;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildSelling", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuildSelling_Orig((StoreClient)__args[0], (bool)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void OnBuyAllClick_Orig()
 	{
 		if (PlayerStore.Instance.currentClientInstance == null || IsTradeLocked())
 		{
@@ -903,7 +1136,29 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	private float BuildBarter(StoreClient storeClient, bool locked)
+	public void OnBuyAllClick()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OnBuyAllClick", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OnBuyAllClick_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private float BuildBarter_Orig(StoreClient storeClient, bool locked)
 	{
 		float result = 0f;
 		if (storeClient.barterOffer != null && !string.IsNullOrEmpty(storeClient.barterOffer.barterTextBody))
@@ -931,7 +1186,32 @@ public class NegociationUIManager : MonoBehaviour
 		return result;
 	}
 
-	private void BuildInfoDealer(StoreClient storeClient, bool locked)
+	private float BuildBarter(StoreClient storeClient, bool locked)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = storeClient;
+		__args[1] = locked;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildBarter", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = BuildBarter_Orig((StoreClient)__args[0], (bool)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (float)__result;
+	}
+
+	private void BuildInfoDealer_Orig(StoreClient storeClient, bool locked)
 	{
 		TabletUI.ListRow(frame, frame.content, LocHelper.GetLocalizedUI("ui_nego_info_body"), TabletUI.Credits(storeClient.serviceCost), refused: false, null, null);
 		TabletUI.FooterLine(frame, frame.footer, 17.5f, LocHelper.GetLocalizedUI("ui_nego_total"), TabletUI.Credits(storeClient.serviceCost), PlayerStore.Instance.CanPay(storeClient.serviceCost) ? ((Color?)null) : new Color?(TabletStyle.RED));
@@ -939,7 +1219,31 @@ public class NegociationUIManager : MonoBehaviour
 		primaryButton.SetInteractable(PlayerStore.Instance.CanPay(storeClient.serviceCost) && storeClient.isIntroduced && !locked);
 	}
 
-	private void BuildGunOrder(StoreClient storeClient, bool locked)
+	private void BuildInfoDealer(StoreClient storeClient, bool locked)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = storeClient;
+		__args[1] = locked;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildInfoDealer", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuildInfoDealer_Orig((StoreClient)__args[0], (bool)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private void BuildGunOrder_Orig(StoreClient storeClient, bool locked)
 	{
 		GunOrderData gunOrderData = storeClient.gunOrderData;
 		if (gunOrderData == null)
@@ -991,9 +1295,59 @@ public class NegociationUIManager : MonoBehaviour
 		primaryButton.SetInteractable(flag && !locked);
 	}
 
-	private void GunRequirementRow(GunOrderRequirement requirement, bool met, string reward, GameItem gun)
+	private void BuildGunOrder(StoreClient storeClient, bool locked)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = storeClient;
+		__args[1] = locked;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildGunOrder", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuildGunOrder_Orig((StoreClient)__args[0], (bool)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private void GunRequirementRow_Orig(GunOrderRequirement requirement, bool met, string reward, GameItem gun)
 	{
 		GunRequirementRow(requirement.GetDisplayName() + CurrentValueSuffix(requirement, met, gun), met, reward);
+	}
+
+	private void GunRequirementRow(GunOrderRequirement requirement, bool met, string reward, GameItem gun)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[4];
+		__args[0] = requirement;
+		__args[1] = met;
+		__args[2] = reward;
+		__args[3] = gun;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "GunRequirementRow", 4);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				GunRequirementRow_Orig((GunOrderRequirement)__args[0], (bool)__args[1], (string)__args[2], (GameItem)__args[3]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private static string CurrentValueSuffix(GunOrderRequirement requirement, bool met, GameItem gun)
@@ -1007,7 +1361,7 @@ public class NegociationUIManager : MonoBehaviour
 		return " <color=#" + text2 + ">(" + text + ")</color>";
 	}
 
-	private void GunRequirementRow(string name, bool met, string reward)
+	private void GunRequirementRow_Orig(string name, bool met, string reward)
 	{
 		RectTransform parent = TabletUI.TextRow(frame, frame.content, name, 18f, met ? TabletStyle.GREEN : TabletStyle.INK);
 		if (reward.Length > 0)
@@ -1016,7 +1370,32 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	private void BuildItemRow(GameItem item, string refusal, string right)
+	private void GunRequirementRow(string name, bool met, string reward)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = name;
+		__args[1] = met;
+		__args[2] = reward;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "GunRequirementRow", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				GunRequirementRow_Orig((string)__args[0], (bool)__args[1], (string)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private void BuildItemRow_Orig(GameItem item, string refusal, string right)
 	{
 		listedItems.Add(item);
 		bool flag = refusal.Length > 0;
@@ -1050,6 +1429,31 @@ public class NegociationUIManager : MonoBehaviour
 			key = text,
 			used = true
 		};
+	}
+
+	private void BuildItemRow(GameItem item, string refusal, string right)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = item;
+		__args[1] = refusal;
+		__args[2] = right;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildItemRow", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuildItemRow_Orig((GameItem)__args[0], (string)__args[1], (string)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private void ClearContentKeepingRows()
@@ -1104,7 +1508,7 @@ public class NegociationUIManager : MonoBehaviour
 		UnityEngine.Object.Destroy(row);
 	}
 
-	private void AutoSelectLoneItem()
+	private void AutoSelectLoneItem_Orig()
 	{
 		List<GameItem> list = ((mode == Mode.Buying) ? GetOwnedBackInvItems() : ((mode == Mode.Selling) ? GetNonOwnedBackInvItems() : null));
 		if (list == null)
@@ -1131,6 +1535,28 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
+	private void AutoSelectLoneItem()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "AutoSelectLoneItem", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				AutoSelectLoneItem_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
 	private void OnRowClick(GameItem item)
 	{
 		bool flag = selectedItem == item;
@@ -1145,7 +1571,7 @@ public class NegociationUIManager : MonoBehaviour
 		RefreshUI();
 	}
 
-	private void BuildExpandedRow(GameItem item, string right, bool refused, Func<string> tooltip)
+	private void BuildExpandedRow_Orig(GameItem item, string right, bool refused, Func<string> tooltip)
 	{
 		List<(string, List<ItemFeature>)> list = new List<(string, List<ItemFeature>)>();
 		AddFeatureSection(item, ItemFeature.ValueStage.Innate, LocHelper.GetLocalizedUI("ui_nego_condition"), list);
@@ -1236,6 +1662,32 @@ public class NegociationUIManager : MonoBehaviour
 			RectTransform obj = gameObject.transform as RectTransform;
 			obj.sizeDelta = new Vector2(obj.sizeDelta.x, num2);
 		}
+	}
+
+	private void BuildExpandedRow(GameItem item, string right, bool refused, Func<string> tooltip)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[4];
+		__args[0] = item;
+		__args[1] = right;
+		__args[2] = refused;
+		__args[3] = tooltip;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "BuildExpandedRow", 4);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuildExpandedRow_Orig((GameItem)__args[0], (string)__args[1], (bool)__args[2], (Func<string>)__args[3]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private static void AddFeatureSection(GameItem item, ItemFeature.ValueStage stage, string title, List<(string, List<ItemFeature>)> sections)
@@ -1507,7 +1959,7 @@ public class NegociationUIManager : MonoBehaviour
 		}
 	}
 
-	public void OpenConfirmPanel()
+	public void OpenConfirmPanel_Orig()
 	{
 		if (!(frame == null))
 		{
@@ -1524,6 +1976,28 @@ public class NegociationUIManager : MonoBehaviour
 				EmporiumAudioPlayer.Instance.audioButton1.Play();
 			}
 		}
+	}
+
+	public void OpenConfirmPanel()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(NegociationUIManager), "OpenConfirmPanel", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OpenConfirmPanel_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void OnConfirmPanelYes()

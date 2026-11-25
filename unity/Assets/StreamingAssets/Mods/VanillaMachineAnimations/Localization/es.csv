@@ -1,0 +1,47 @@
+appearance,Apariencia de la máquina
+current_mode,Actual: {0}
+preview_original,Gráfico original
+preview_animated,Vista previa de la animación
+mode_auto,Automático
+mode_always,Animar siempre
+adapt_rotation,Adaptar a la rotación
+mode_original,Usar original
+mode_auto_help,Se anima con objetos en las ranuras de trabajo
+mode_auto_wine_rack,Se anima cuando el botellero está lleno
+mode_auto_recharger,Se anima con todas las ranuras ocupadas por baterías completamente cargadas
+unavailable,Animación no disponible
+close,Cerrar
+hotkey_enabled,Activar el atajo de apariencia
+hotkey_help,Sitúa el cursor sobre una máquina compatible y pulsa la tecla asignada.
+hotkey_key,Atajo de apariencia
+hotkey_prompt,Pulsa la nueva tecla. Esc cancela.
+hotkey_cancel,Cancelar
+hotkey_section,Atajo de teclado
+mod_description,Las máquinas originales se animan automáticamente si hay objetos en sus ranuras de trabajo y recuperan su gráfico original al vaciarse. Sitúa el cursor sobre una máquina y pulsa F7 para elegir el modo. La elección se guarda en la partida. Puedes desactivar o cambiar el atajo en los ajustes.
+mod_name,Animaciones de las máquinas originales
+playback_section,Reproducción
+automatic_rule,Modo automático
+automatic_contents,Objetos en ranuras de trabajo (predeterminado)
+automatic_vanilla,Lógica de funcionamiento original
+ignore_module_only,Ignorar módulos solos
+check_power,Comprobar suministro y batería
+low_frame_rate,Modo de baja tasa de fotogramas
+low_frame_rate_help,Reproduce un fotograma de cada dos sin cambiar la duración del ciclo y limita la actualización a 30 veces por segundo.
+check_power_help,En modo Automático, las máquinas que necesitan energía muestran el gráfico original si el suministro falta o es insuficiente.
+automatic_vanilla_help,Sigue el estado de funcionamiento de la máquina
+ignore_module_only_help,En modo automático, una máquina con solo módulos conserva el gráfico original.
+mode_auto_modules_help,Los objetos de trabajo o módulos activan la animación
+context_toggle_enabled,Abrir Apariencia con Alternar en el menú contextual
+context_toggle_help,Usa el botón Alternar del juego. El atajo de apariencia funciona de forma independiente.
+automatic_sprite,Seguir el sprite original
+automatic_sprite_help,Sigue el estado del sprite original; si no cambia usa las reglas automáticas habituales.
+fridge_appearance,Aspecto del frigorífico
+preview_appearance,Aspecto / animación
+fridge_original,Original
+fridge_wine,Botellas de vino
+fridge_icecream,Helado
+fridge_beverages,Bebidas
+fridge_food,Alimentos
+fridge_assorted,Variado
+ignore_cage_durability,La durabilidad de la jaula no afecta la animación
+ignore_cage_durability_help,Activado por defecto. La durabilidad cero no impide la reproducción automática; se mantienen las demás condiciones. Desactivado se detiene a cero. No cambia la durabilidad ni la cría.

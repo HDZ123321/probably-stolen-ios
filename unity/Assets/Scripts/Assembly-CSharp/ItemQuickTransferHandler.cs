@@ -45,7 +45,7 @@ public class ItemQuickTransferHandler : EmptyActionHandler
 		}
 	}
 
-	protected override void OnEventRelease(ISet<KeyCode> keysPressed)
+	protected void OnEventRelease_Orig(ISet<KeyCode> keysPressed)
 	{
 		if (keysPressed.Contains(key))
 		{
@@ -143,6 +143,29 @@ public class ItemQuickTransferHandler : EmptyActionHandler
 		{
 			isQuickTransfer = false;
 		}
+	}
+
+	protected override void OnEventRelease(ISet<KeyCode> keysPressed)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = keysPressed;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemQuickTransferHandler), "OnEventRelease", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OnEventRelease_Orig((ISet<KeyCode>)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	protected override bool OnEventUpdate()

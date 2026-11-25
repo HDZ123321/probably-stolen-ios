@@ -154,7 +154,7 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		return y;
 	}
 
-	public void UpdateRectTransform()
+	public void UpdateRectTransform_Orig()
 	{
 		int gridSize = UISettings.current.gridSize;
 		if (appliedMinX != base.modifiedShape.minX || appliedMinY != base.modifiedShape.minY || appliedOrientation != base.modifiedShape.orientation || appliedFlipped != base.modifiedShape.flipped || appliedGridSize != gridSize)
@@ -172,6 +172,28 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		fakeRotator.rectTransform.pivot = rotator.rectTransform.pivot;
 		fakeRotator.rectTransform.localEulerAngles = rotator.rectTransform.localEulerAngles;
 		fakeMiddle.rectTransform.anchoredPosition = middle.rectTransform.anchoredPosition;
+	}
+
+	public void UpdateRectTransform()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "UpdateRectTransform", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				UpdateRectTransform_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private void ApplyRectTransform(int gridSize)
@@ -199,9 +221,31 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		middle.rectTransform.anchoredPosition = new Vector2(base.modifiedShape.minX * gridSize, -base.modifiedShape.minY * gridSize);
 	}
 
-	public override void Validate()
+	public void Validate_Orig()
 	{
 		ValidateSelect();
+	}
+
+	public override void Validate()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "Validate", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				Validate_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private static List<ItemSpriteModifier> SortedByPriority(List<ItemSpriteModifier> mods)
@@ -232,12 +276,35 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		return RenderHandler.LoadFromAtlas(base.spriteAtlasPath, name);
 	}
 
-	private Sprite ResolveItemSprite()
+	private Sprite ResolveItemSprite_Orig()
 	{
 		return ResolveSpriteByName(base.spritePath);
 	}
 
-	public void ValidatePartialSprite()
+	private Sprite ResolveItemSprite()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ResolveItemSprite", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = ResolveItemSprite_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (Sprite)__result;
+	}
+
+	public void ValidatePartialSprite_Orig()
 	{
 		Sprite sprite = ResolveItemSprite();
 		background.image.sprite = sprite;
@@ -246,13 +313,58 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		fakeBackground.image.SetNativeSize();
 	}
 
-	public void ApplyAnimationFrame(Sprite frame)
+	public void ValidatePartialSprite()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ValidatePartialSprite", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ValidatePartialSprite_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void ApplyAnimationFrame_Orig(Sprite frame)
 	{
 		if (!(frame == null))
 		{
 			background.image.sprite = frame;
 			fakeBackground.image.sprite = frame;
 		}
+	}
+
+	public void ApplyAnimationFrame(Sprite frame)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = frame;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ApplyAnimationFrame", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ApplyAnimationFrame_Orig((Sprite)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void HandleModSprite()
@@ -266,7 +378,7 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		}
 	}
 
-	public void ValidateSelect(bool updateBackground = true)
+	public void ValidateSelect_Orig(bool updateBackground = true)
 	{
 		if (validateLock)
 		{
@@ -283,7 +395,30 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		}
 	}
 
-	private void ValidateSelectLocked(bool updateBackground)
+	public void ValidateSelect(bool updateBackground = true)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = updateBackground;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ValidateSelect", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ValidateSelect_Orig((bool)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	private void ValidateSelectLocked_Orig(bool updateBackground)
 	{
 		if (base.spriteChanged)
 		{
@@ -367,12 +502,35 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		SpriteAnimationHelper.SyncSpriteAnimation(this);
 	}
 
+	private void ValidateSelectLocked(bool updateBackground)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = updateBackground;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ValidateSelectLocked", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ValidateSelectLocked_Orig((bool)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
 	public IEnumerable<TreeNodeRender> GetActiveInnateSpriteMods()
 	{
 		return innateSpriteMods.Where((TreeNodeRender m) => m != null && m.gameObject.activeSelf);
 	}
 
-	public void HandleInnateModSprite()
+	public void HandleInnateModSprite_Orig()
 	{
 		int num = 0;
 		foreach (ItemSpriteModifier item in SortedByPriority(base.getItemSpriteModifierForItemFunc?.Invoke(this)))
@@ -385,6 +543,28 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 			innateSpriteMods[i].gameObject.SetActive(value: false);
 			innateFakeSpriteMods[i].gameObject.SetActive(value: false);
 		}
+	}
+
+	public void HandleInnateModSprite()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "HandleInnateModSprite", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				HandleInnateModSprite_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private void UpdateModSprite(int i, Sprite modSprite, Vector2 modPosition, int modOrientation, bool modFlip, ItemSpriteModifier mod)
@@ -686,7 +866,7 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		node.rectTransform.anchoredPosition = Vector2.zero;
 	}
 
-	public void ToggleBackground(bool enabled, float opacity = 1f, float lightness = 1f)
+	public void ToggleBackground_Orig(bool enabled, float opacity = 1f, float lightness = 1f)
 	{
 		inner.gameObject.GetComponentsInChildren(innerNodeBuffer);
 		if (enabled)
@@ -724,7 +904,32 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		UpdatePlayingFrameOverlay();
 	}
 
-	public void ToggleFakeBackground(bool enabled, Vector4 color)
+	public void ToggleBackground(bool enabled, float opacity = 1f, float lightness = 1f)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = enabled;
+		__args[1] = opacity;
+		__args[2] = lightness;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ToggleBackground", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ToggleBackground_Orig((bool)__args[0], (float)__args[1], (float)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void ToggleFakeBackground_Orig(bool enabled, Vector4 color)
 	{
 		if (enabled)
 		{
@@ -766,10 +971,59 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		}
 	}
 
-	public void ToggleFakeBackground(bool enabled, float opacity = 1f, float lightness = 1f)
+	public void ToggleFakeBackground(bool enabled, Vector4 color)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = enabled;
+		__args[1] = color;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ToggleFakeBackground", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ToggleFakeBackground_Orig((bool)__args[0], (Vector4)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void ToggleFakeBackground_Orig(bool enabled, float opacity = 1f, float lightness = 1f)
 	{
 		Vector4 color = new Vector4(lightness, lightness, lightness, opacity);
 		ToggleFakeBackground(enabled, color);
+	}
+
+	public void ToggleFakeBackground(bool enabled, float opacity = 1f, float lightness = 1f)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = enabled;
+		__args[1] = opacity;
+		__args[2] = lightness;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "ToggleFakeBackground", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ToggleFakeBackground_Orig((bool)__args[0], (float)__args[1], (float)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public bool Attach(PixelElement element)
@@ -782,14 +1036,36 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		throw new NotImplementedException();
 	}
 
-	public void GridFlipX()
+	public void GridFlipX_Orig()
 	{
 		fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.x, fakeRotator.rectTransform.pivot.y);
 		fakeRotator.rectTransform.localScale = new Vector3(0f - fakeRotator.rectTransform.localScale.x, 1f, 1f);
 		tempShape.flipped = !tempShape.flipped;
 	}
 
-	public void GridFlipY()
+	public void GridFlipX()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "GridFlipX", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				GridFlipX_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void GridFlipY_Orig()
 	{
 		fakeRotator.rectTransform.pivot = new Vector2(fakeRotator.rectTransform.pivot.x, 1f - fakeRotator.rectTransform.pivot.y);
 		fakeRotator.rectTransform.localScale = new Vector3(0f - fakeRotator.rectTransform.localScale.x, 1f, 1f);
@@ -798,7 +1074,29 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		tempShape.SetOrientation((tempShape.orientation + 2) % 4);
 	}
 
-	public void GridRotCCW()
+	public void GridFlipY()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "GridFlipY", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				GridFlipY_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void GridRotCCW_Orig()
 	{
 		if (tempShape.flipped)
 		{
@@ -812,7 +1110,29 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		tempShape.SetOrientation((tempShape.orientation + 1) % 4);
 	}
 
-	public void GridRotCW()
+	public void GridRotCCW()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "GridRotCCW", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				GridRotCCW_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void GridRotCW_Orig()
 	{
 		if (tempShape.flipped)
 		{
@@ -826,11 +1146,55 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		tempShape.SetOrientation((tempShape.orientation + 3) % 4);
 	}
 
-	public void GridRot180()
+	public void GridRotCW()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "GridRotCW", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				GridRotCW_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void GridRot180_Orig()
 	{
 		fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.x, 1f - fakeRotator.rectTransform.pivot.y);
 		fakeRotator.rectTransform.localEulerAngles += 180f * Vector3.forward;
 		tempShape.SetOrientation((tempShape.orientation + 2) % 4);
+	}
+
+	public void GridRot180()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "GridRot180", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				GridRot180_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void FlipX()
@@ -847,18 +1211,62 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		SetCenteredPosition(x, y);
 	}
 
-	public void RotCCW()
+	public void RotCCW_Orig()
 	{
 		var (x, y) = GetCenteredPosition();
 		GridRotCCW();
 		SetCenteredPosition(x, y);
 	}
 
-	public void RotCW()
+	public void RotCCW()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "RotCCW", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				RotCCW_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void RotCW_Orig()
 	{
 		var (x, y) = GetCenteredPosition();
 		GridRotCW();
 		SetCenteredPosition(x, y);
+	}
+
+	public void RotCW()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "RotCW", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				RotCW_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void Rot180()
@@ -925,7 +1333,7 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		return rotator.rectTransform.TransformPoint(rotator.rectTransform.rect.center);
 	}
 
-	public override void Destroy()
+	public void Destroy_Orig()
 	{
 		if (!destroyed)
 		{
@@ -949,6 +1357,28 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 			}
 			UnityEngine.Object.Destroy(handler.gameObject);
 		}
+	}
+
+	public override void Destroy()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameItemElement), "Destroy", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				Destroy_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public bool IsDestroyed()

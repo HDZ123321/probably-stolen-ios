@@ -170,16 +170,31 @@ public static class MPortSettings
 	}
 
 	/// <summary>
-	/// Whether the mod system can do anything at all. iOS ships IL2CPP, which is fully
-	/// ahead-of-time compiled: there is no JIT, so Assembly.LoadFrom and Harmony's runtime
-	/// patching cannot work. The mod code stays in the build (the rest of the game calls
-	/// into it), but the loader never scans or loads anything there.
+	/// Whether the mod system can do anything at all.
 	/// </summary>
+	/// <remarks>
+	/// Desktop loads mod DLLs with Assembly.LoadFrom and patches them at runtime with
+	/// Harmony. iOS ships IL2CPP, which is fully ahead-of-time compiled: there is no
+	/// JIT, so neither works. There the mod code is baked into Assembly-CSharp instead
+	/// (see Mobile/BakedModRegistry.cs), the loader reads manifests and asset folders
+	/// from the Mods directory, and the patch classes are registered against the
+	/// Harmony shim, which drives the compile-time wrappers. So mods work on both
+	/// platforms, by two different mechanisms.
+	/// </remarks>
 	public static bool SupportsMods
 	{
 		get
 		{
-			return !Application.isMobilePlatform;
+			return true;
+		}
+	}
+
+	/// <summary>True when this build carries baked mod code rather than loadable DLLs.</summary>
+	public static bool BakedMods
+	{
+		get
+		{
+			return Mobile.BakedModRegistry.Count > 0;
 		}
 	}
 

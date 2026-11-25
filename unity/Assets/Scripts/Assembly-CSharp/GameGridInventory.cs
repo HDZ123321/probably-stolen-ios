@@ -24,7 +24,7 @@ public class GameGridInventory : GameInventory, PixelElement
 
 	private readonly List<TreeNodeRender> dynamicR3 = new List<TreeNodeRender>();
 
-	private readonly List<GameItem> items = new List<GameItem>();
+	internal readonly List<GameItem> items = new List<GameItem>();
 
 	private readonly List<TreeNodeRender> highlightSquares = new List<TreeNodeRender>();
 
@@ -710,7 +710,7 @@ public class GameGridInventory : GameInventory, PixelElement
 		return slotMarker;
 	}
 
-	public override bool UncheckedAccept(GameItem item)
+	public bool UncheckedAccept_Orig(GameItem item)
 	{
 		if (item == null)
 		{
@@ -742,7 +742,31 @@ public class GameGridInventory : GameInventory, PixelElement
 		return true;
 	}
 
-	public override bool Expel(GameItem item)
+	public override bool UncheckedAccept(GameItem item)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = item;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameGridInventory), "UncheckedAccept", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = UncheckedAccept_Orig((GameItem)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
+	}
+
+	public bool Expel_Orig(GameItem item)
 	{
 		if (item == null)
 		{
@@ -775,6 +799,30 @@ public class GameGridInventory : GameInventory, PixelElement
 		gameItem?.Validate();
 		OverlayHandler.current.UpdateInventoryStateUI();
 		return flag;
+	}
+
+	public override bool Expel(GameItem item)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = item;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GameGridInventory), "Expel", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = Expel_Orig((GameItem)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
 	}
 
 	public override bool MayHaveValidInventorySlot(GameItem item)

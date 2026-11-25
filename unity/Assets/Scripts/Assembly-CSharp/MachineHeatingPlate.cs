@@ -156,7 +156,7 @@ public class MachineHeatingPlate
 		}
 	}
 
-	public static void HandleHeating(GameSlotInventory containerSlot, int heatingState, GameItem machine)
+	public static void HandleHeating_Orig(GameSlotInventory containerSlot, int heatingState, GameItem machine)
 	{
 		double num = 10.0;
 		if (heatingState == 2)
@@ -180,6 +180,31 @@ public class MachineHeatingPlate
 			state.SetDouble(newTemp);
 		}, skipValidate: true);
 		machine.EnableTag("HEATING_TAG", skipValidate: true);
+	}
+
+	public static void HandleHeating(GameSlotInventory containerSlot, int heatingState, GameItem machine)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = containerSlot;
+		__args[1] = heatingState;
+		__args[2] = machine;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHeatingPlate), "HandleHeating", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				HandleHeating_Orig((GameSlotInventory)__args[0], (int)__args[1], (GameItem)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, null);
 	}
 
 	private static double HeatLiquidOnStove(double currentTemp, double stoveTemp, int volumeUL, double heatingFactor = 0.1)

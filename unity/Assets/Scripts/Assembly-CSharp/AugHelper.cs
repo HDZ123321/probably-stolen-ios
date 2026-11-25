@@ -443,7 +443,7 @@ public class AugHelper
 		return ((StoreStation.Instance != null) ? StoreStation.Instance.dayCounter : 0) - PlayerStore.GetAugIntroducedDay() <= 7;
 	}
 
-	public static void SetRandomAugFaction(StoreClient storeClient, int augTier)
+	public static void SetRandomAugFaction_Orig(StoreClient storeClient, int augTier)
 	{
 		List<string> list = new List<string> { "FACTION_UPPER_LEVEL", "FACTION_BLACK_MARKET", "FACTION_LOWER_LEVEL" };
 		string text = list[RNG.GetRandomIntExculsive(0, list.Count)];
@@ -469,7 +469,31 @@ public class AugHelper
 		}
 	}
 
-	public static void MakeDisguisedAug(StoreClient storeClient, int augTier)
+	public static void SetRandomAugFaction(StoreClient storeClient, int augTier)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = storeClient;
+		__args[1] = augTier;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(AugHelper), "SetRandomAugFaction", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				SetRandomAugFaction_Orig((StoreClient)__args[0], (int)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, null);
+	}
+
+	public static void MakeDisguisedAug_Orig(StoreClient storeClient, int augTier)
 	{
 		storeClient.isAug = true;
 		storeClient.augTier = augTier;
@@ -516,6 +540,30 @@ public class AugHelper
 			storeClient.spriteName = GetRandomAugSprite(storeClient.clientFaction);
 			break;
 		}
+	}
+
+	public static void MakeDisguisedAug(StoreClient storeClient, int augTier)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = storeClient;
+		__args[1] = augTier;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(AugHelper), "MakeDisguisedAug", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				MakeDisguisedAug_Orig((StoreClient)__args[0], (int)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, null);
 	}
 
 	private static string FactionNameKey(string faction)

@@ -1,0 +1,36 @@
+namespace SmartInventoryArrange;
+
+internal enum SettingsAction
+{
+	None,
+	BatchEnabled,
+	PreserveEnabled,
+	OpenModify,
+	OpenDefault,
+	ArrangeModify,
+	ArrangeClear,
+	Defaults,
+	Close,
+	MenuTop,
+	ScopeMouse,
+	ScopeAll,
+	Notifications,
+	DefaultOrientation,
+	ModeSmart,
+	ModePreserve,
+	UndoModify,
+	UndoClear,
+	AutoInsert,
+	AutoInsertStatus,
+	AfterInsert,
+	ReleaseNotices,
+	FixedPlacement,
+	FixedRulesLink,
+	AfterInsertContainers,
+	AfterInsertInventory,
+	AfterInsertWait,
+	AutoInsertHidden,
+	ContentRouting,
+	CopyDiagnostics,
+	ReferenceTabNames
+}

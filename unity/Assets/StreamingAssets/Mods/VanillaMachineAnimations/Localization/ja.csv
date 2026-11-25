@@ -1,0 +1,47 @@
+appearance,機械の外観
+current_mode,現在：{0}
+preview_original,標準の外観
+preview_animated,アニメーションプレビュー
+mode_auto,自動
+mode_always,常に再生
+adapt_rotation,回転に合わせる
+mode_original,標準を使用
+mode_auto_help,作業スロットにアイテムがある間は再生
+mode_auto_wine_rack,ボトル棚がいっぱいになると再生
+mode_auto_recharger,全スロットのバッテリーが満充電になると再生
+unavailable,アニメーションを利用できません
+close,閉じる
+hotkey_enabled,外観ショートカットを有効にする
+hotkey_help,対応する機械にカーソルを合わせて割り当てたキーを押します。
+hotkey_key,外観ショートカット
+hotkey_prompt,新しいキーを押してください。Esc でキャンセルします。
+hotkey_cancel,キャンセル
+hotkey_section,ショートカット
+mod_description,標準の機械は作業スロットにアイテムがあると自動でアニメーションし、空になると標準の外観に戻ります。機械にカーソルを合わせて F7 を押すと、機械ごとに再生モードを選べます。選択はセーブデータに保存されます。ショートカットは歯車の設定で変更または無効化できます。
+mod_name,標準機械の動作アニメーション
+playback_section,再生設定
+automatic_rule,自動モード
+automatic_contents,作業スロットにアイテムがあるとき（既定）
+automatic_vanilla,ゲーム標準の稼働判定
+ignore_module_only,モジュールだけなら稼働扱いにしない
+check_power,電源とバッテリー残量を確認
+low_frame_rate,低フレームレートモード
+low_frame_rate_help,再生速度を保ちながらアニメーションを1フレームおきに再生し、更新を毎秒30回までに制限します。
+check_power_help,自動モードでは、電力が必要な機械は停電や電池切れ、電力不足のときに標準の外観を表示します。
+automatic_vanilla_help,機械の稼働状態に合わせて再生
+ignore_module_only_help,自動モードでは、強化モジュールだけが入っている機械は標準の外観を表示します。
+mode_auto_modules_help,作業用アイテムまたはモジュールがある間は再生
+context_toggle_enabled,右クリックの切り替えで外観を開く
+context_toggle_help,ゲーム標準の切り替えボタンを使います。外観ショートカットは個別に利用できます。
+automatic_sprite,原版スプライトに連動
+automatic_sprite_help,原版の表示状態に連動。切替がない機械は従来の自動判定。
+fridge_appearance,冷蔵庫の外観
+preview_appearance,外観 / アニメーション
+fridge_original,元の外観
+fridge_wine,ワインボトル
+fridge_icecream,アイスクリーム
+fridge_beverages,飲み物
+fridge_food,食品
+fridge_assorted,詰め合わせ
+ignore_cage_durability,飼育ケージの耐久度をアニメに反映しない
+ignore_cage_durability_help,初期状態はオンです。耐久度が0でも他の自動再生条件を満たせば再生します。オフにすると耐久度0で停止します。耐久度や飼育処理は変更しません。

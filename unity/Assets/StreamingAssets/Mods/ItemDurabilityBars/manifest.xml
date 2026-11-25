@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>item_durability_bars</ID>
+  <Name>Visible Item Durability / 物品耐久显示</Name>
+  <Author>Masaicker</Author>
+  <ModVersion>0.2.19</ModVersion>
+  <Description>【物品显示】
+在滤芯、香水、储水罐等物品表面显示耐久、余量与充能，已消耗部分呈灰色。
+水罐和水产养殖系统的内部空滤芯槽显示描边，便于区分空槽与耗尽滤芯。
+
+【按需配置】
+进入 MOD 界面 → 选中本 MOD → 齿轮设置：
+· 物品显示：按物品单独开关显示，滑条调整灰化明暗，右键恢复该项默认。
+· 其他设置：可单独开关水罐上的滤芯状态显示，便于查看是否装有滤芯及其剩余耐久。
+默认全部开启，点击应用后生效；调整这些显示设置无需重启游戏。
+
+如有其他希望支持的物品，可在留言区反馈。谢谢。
+
+【Item display】
+Shows durability, remaining amounts and charge on items such as filters, perfumes and water tanks. Used portions appear grey.
+Empty internal filter slots in the Water Pitcher and aquaculture system have outlines to distinguish them from exhausted filters.
+
+【Configuration】
+Open MOD menu → select this MOD → gear:
+· Item display: Toggle each item and adjust worn brightness with its slider. Right-click a slider to reset it.
+· Other settings: Toggle the Water Pitcher's filter status display independently to see whether a filter is installed and its remaining durability.
+All switches are enabled by default. Click Apply to save and refresh the display; changing these settings needs no restart.
+
+Suggestions for other items can be left in the comments. Thank you.</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities />
+</Mod>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>kale.appraisal_assistant</ID>
+  <Name>Appraisal Assistant（鉴定助手）</Name>
+  <Author>kale</Author>
+  <ModVersion>1.1.1</ModVersion>
+  <Description>鉴定、估价与详细解析，改造体和通缉警告，荧光莓品质及可选点击填价。 Native inspection helper with explanations and optional estimate input.</Description>
+  <GameVersions><Version>0.46D</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities></Capabilities>
+</Manifest>

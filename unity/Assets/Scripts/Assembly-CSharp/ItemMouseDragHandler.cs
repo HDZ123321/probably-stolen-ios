@@ -397,7 +397,7 @@ public class ItemMouseDragHandler : EmptyActionHandler, Cancelable
 		highlightedMayNodes.Clear();
 	}
 
-	private void StartDrag()
+	private void StartDrag_Orig()
 	{
 		if (currentItem?.parentInventory == null)
 		{
@@ -450,6 +450,28 @@ public class ItemMouseDragHandler : EmptyActionHandler, Cancelable
 		isDragging = true;
 		InputActionManager.current.ResetAfter(this);
 		AudioManager.Instance.TryPlayOne(currentItem.soundDragStart, currentItem.soundDragEnd);
+	}
+
+	private void StartDrag()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMouseDragHandler), "StartDrag", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				StartDrag_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	private void Drag(Vector3 mouseDelta)
@@ -576,7 +598,7 @@ public class ItemMouseDragHandler : EmptyActionHandler, Cancelable
 		lastInventory = gameInventory;
 	}
 
-	private void EndDrag(bool cancelled = false)
+	private void EndDrag_Orig(bool cancelled = false)
 	{
 		MachineryTabs.ClearDragHover();
 		if (!cancelled && lastInventory == null && lastItem == null)
@@ -652,6 +674,29 @@ public class ItemMouseDragHandler : EmptyActionHandler, Cancelable
 		OverlayHandler.current.HideTooltip();
 		isDragging = false;
 		AudioManager.Instance.TryPlayOne(currentItem.soundDragEnd, currentItem.soundDragStart);
+	}
+
+	private void EndDrag(bool cancelled = false)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = cancelled;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemMouseDragHandler), "EndDrag", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				EndDrag_Orig((bool)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public bool CustomCancel(bool nonOwnedOnly = false)

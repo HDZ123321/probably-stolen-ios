@@ -47,7 +47,7 @@ public class StoreClientListTierWeapon
 		return t3WeaponClient[randomIntExculsive]();
 	}
 
-	public static StoreClient CreateScavenger()
+	public static StoreClient CreateScavenger_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "scavenger";
@@ -88,7 +88,30 @@ public class StoreClientListTierWeapon
 		return storeClient;
 	}
 
-	public static StoreClient CreateSelfDefenseEnthusiast()
+	public static StoreClient CreateScavenger()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListTierWeapon), "CreateScavenger", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateScavenger_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateSelfDefenseEnthusiast_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "selfDefenseEnthusiast";
@@ -126,7 +149,30 @@ public class StoreClientListTierWeapon
 		return storeClient;
 	}
 
-	public static StoreClient CreatePrivateSecurityContractor()
+	public static StoreClient CreateSelfDefenseEnthusiast()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListTierWeapon), "CreateSelfDefenseEnthusiast", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateSelfDefenseEnthusiast_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreatePrivateSecurityContractor_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "privateSecurityContractor";
@@ -166,5 +212,28 @@ public class StoreClientListTierWeapon
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreatePrivateSecurityContractor()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListTierWeapon), "CreatePrivateSecurityContractor", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreatePrivateSecurityContractor_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 }

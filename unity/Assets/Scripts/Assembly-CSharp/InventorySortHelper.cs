@@ -79,7 +79,7 @@ public static class InventorySortHelper
 		return true;
 	}
 
-	public static bool Sort(GameGridInventory inventory, bool bigFirst, bool fromEnd)
+	public static bool Sort_Orig(GameGridInventory inventory, bool bigFirst, bool fromEnd)
 	{
 		if (!CanSort(inventory))
 		{
@@ -144,7 +144,33 @@ public static class InventorySortHelper
 		return true;
 	}
 
-	public static bool MayUndo(GameGridInventory inventory)
+	public static bool Sort(GameGridInventory inventory, bool bigFirst, bool fromEnd)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = inventory;
+		__args[1] = bigFirst;
+		__args[2] = fromEnd;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "Sort", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = Sort_Orig((GameGridInventory)__args[0], (bool)__args[1], (bool)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
+	}
+
+	public static bool MayUndo_Orig(GameGridInventory inventory)
 	{
 		if (inventory != null)
 		{
@@ -153,12 +179,60 @@ public static class InventorySortHelper
 		return false;
 	}
 
-	public static bool CanUndo(GameGridInventory inventory)
+	public static bool MayUndo(GameGridInventory inventory)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = inventory;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "MayUndo", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = MayUndo_Orig((GameGridInventory)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
+	}
+
+	public static bool CanUndo_Orig(GameGridInventory inventory)
 	{
 		return ComputeUndo(inventory) != null;
 	}
 
-	public static bool Undo(GameGridInventory inventory)
+	public static bool CanUndo(GameGridInventory inventory)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = inventory;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "CanUndo", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CanUndo_Orig((GameGridInventory)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
+	}
+
+	public static bool Undo_Orig(GameGridInventory inventory)
 	{
 		List<(GameItem, GridShape)> list = ComputeUndo(inventory);
 		if (list == null)
@@ -168,6 +242,30 @@ public static class InventorySortHelper
 		undoSnapshots.Remove(inventory);
 		Commit(inventory, list);
 		return true;
+	}
+
+	public static bool Undo(GameGridInventory inventory)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = inventory;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(InventorySortHelper), "Undo", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = Undo_Orig((GameGridInventory)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
 	}
 
 	private static List<(GameItem item, GridShape shape)> ComputeUndo(GameGridInventory inventory)

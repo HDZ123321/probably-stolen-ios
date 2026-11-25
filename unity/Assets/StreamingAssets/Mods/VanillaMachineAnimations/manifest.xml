@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>sfi.vanillamachineanimations</ID>
+  <Name>原版机器运行动画 | Vanilla Machine Animations</Name>
+  <Author>Xxuebi</Author>
+  <ModVersion>1.0.8</ModVersion>
+  <Description>原版机器的作业槽内有物品时自动播放动画。将鼠标悬停在机器上，按 F7 可单独选择播放方式。 / Vanilla machines animate automatically when their work slots contain items. Hover over a machine and press F7 to choose its playback mode.</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities />
+</Manifest>

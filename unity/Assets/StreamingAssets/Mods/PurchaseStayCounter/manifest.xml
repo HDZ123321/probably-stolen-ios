@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>purchase_stay_counter</ID>
+  <Name>Purchase Stay Counter</Name>
+  <Author>HeXiaolu</Author>
+  <ModVersion>1.0.1</ModVersion>
+  <Description>购买留柜：购买/批发后货物留在柜台，不自动收进仓库（外出商店购买不受影响）。v1.0.1 修复买彩票后柜台不再刷新新彩票的问题。</Description>
+  <GameVersions />
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities />
+</Manifest>

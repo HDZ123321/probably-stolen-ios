@@ -163,7 +163,7 @@ public class GraphUtils
 		return amount - num;
 	}
 
-	public static int TryAcceptAll(GraphNodeStorage currentNode, GameItem item, int amount = -1)
+	public static int TryAcceptAll_Orig(GraphNodeStorage currentNode, GameItem item, int amount = -1)
 	{
 		if (item == null)
 		{
@@ -201,6 +201,32 @@ public class GraphUtils
 			num += num2;
 		}
 		return amount - num;
+	}
+
+	public static int TryAcceptAll(GraphNodeStorage currentNode, GameItem item, int amount = -1)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = currentNode;
+		__args[1] = item;
+		__args[2] = amount;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(GraphUtils), "TryAcceptAll", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TryAcceptAll_Orig((GraphNodeStorage)__args[0], (GameItem)__args[1], (int)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (int)__result;
 	}
 
 	public static int TryAcceptAllMid(GameGridInventory currentNode, GameItem item, int amount = -1)

@@ -44,7 +44,7 @@ public class StoreClientListMorning
 		return storeClient;
 	}
 
-	public static StoreClient CreateULHitman()
+	public static StoreClient CreateULHitman_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "morningULHitman";
@@ -60,6 +60,29 @@ public class StoreClientListMorning
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateULHitman()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListMorning), "CreateULHitman", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateULHitman_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	public static StoreClient CreateCartelRetired()

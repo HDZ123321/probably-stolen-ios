@@ -102,12 +102,35 @@ public class TooltipManager : MonoBehaviour
 		return false;
 	}
 
-	public void SetAndShowTooltip(string message)
+	public void SetAndShowTooltip_Orig(string message)
 	{
 		SetAndShowTooltip(message, null);
 	}
 
-	public void SetAndShowTooltip(string message, Component owner)
+	public void SetAndShowTooltip(string message)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = message;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TooltipManager), "SetAndShowTooltip", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				SetAndShowTooltip_Orig((string)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void SetAndShowTooltip_Orig(string message, Component owner)
 	{
 		tooltipOwner = owner;
 		tooltipGameobject.SetActive(value: true);
@@ -115,6 +138,30 @@ public class TooltipManager : MonoBehaviour
 		float x = ((content.GetPreferredValues(message).x > 240f) ? 400f : 240f);
 		rectTransform.sizeDelta = new Vector2(x, rectTransform.sizeDelta.y);
 		UpdateTooltipPosition();
+	}
+
+	public void SetAndShowTooltip(string message, Component owner)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = message;
+		__args[1] = owner;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(TooltipManager), "SetAndShowTooltip", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				SetAndShowTooltip_Orig((string)__args[0], (Component)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void HideTooltip()

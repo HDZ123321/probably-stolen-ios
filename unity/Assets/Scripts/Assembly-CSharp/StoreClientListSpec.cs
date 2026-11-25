@@ -28,7 +28,7 @@ public class StoreClientListSpec
 
 	private static readonly LocalizedLines reactionExtreme = LocalizedLines.Dialogue("dialog_reaction_extreme_1", "dialog_reaction_extreme_2", "dialog_reaction_extreme_3");
 
-	public static StoreClient CreateRetiredGunsmith()
+	public static StoreClient CreateRetiredGunsmith_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_gunsmith";
@@ -227,7 +227,30 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
-	public static StoreClient CreateRetiredFarmer()
+	public static StoreClient CreateRetiredGunsmith()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredGunsmith", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredGunsmith_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRetiredFarmer_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_farmer";
@@ -305,6 +328,29 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
+	public static StoreClient CreateRetiredFarmer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredFarmer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredFarmer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
 	private static GameItem SpawnBigFishForSale(int pick, int slot)
 	{
 		string sex = ((slot % 2 == 0) ? "MALE" : "FEMALE");
@@ -340,7 +386,7 @@ public class StoreClientListSpec
 		}
 	}
 
-	public static StoreClient CreateRetiredAquafarmer()
+	public static StoreClient CreateRetiredAquafarmer_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_aquafarmer";
@@ -419,7 +465,30 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
-	public static StoreClient CreateRetiredRancher()
+	public static StoreClient CreateRetiredAquafarmer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredAquafarmer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredAquafarmer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRetiredRancher_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_rancher";
@@ -491,7 +560,30 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
-	public static StoreClient CreateRetiredWaterMerchant()
+	public static StoreClient CreateRetiredRancher()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredRancher", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredRancher_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRetiredWaterMerchant_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_water_merchant";
@@ -535,7 +627,30 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
-	public static StoreClient CreateRetiredWinemaker()
+	public static StoreClient CreateRetiredWaterMerchant()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredWaterMerchant", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredWaterMerchant_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRetiredWinemaker_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_winemaker";
@@ -586,7 +701,30 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
-	public static StoreClient CreateRetiredJunker()
+	public static StoreClient CreateRetiredWinemaker()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredWinemaker", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredWinemaker_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRetiredJunker_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_junker";
@@ -626,7 +764,30 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
-	public static StoreClient CreateRetiredJunkerIntro()
+	public static StoreClient CreateRetiredJunker()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredJunker", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredJunker_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRetiredJunkerIntro_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_junker_intro";
@@ -670,7 +831,30 @@ public class StoreClientListSpec
 		return storeClient;
 	}
 
-	public static StoreClient CreateRetiredChemist()
+	public static StoreClient CreateRetiredJunkerIntro()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredJunkerIntro", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredJunkerIntro_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateRetiredChemist_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "retired_chemist";
@@ -767,6 +951,29 @@ public class StoreClientListSpec
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateRetiredChemist()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListSpec), "CreateRetiredChemist", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateRetiredChemist_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 
 	public static StoreClient CreateBlackmailerIntro()

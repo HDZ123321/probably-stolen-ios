@@ -1,0 +1,47 @@
+appearance,Machine appearance
+current_mode,Current: {0}
+preview_original,Game sprite
+preview_animated,Animation preview
+mode_auto,Automatic
+mode_always,Always animate
+adapt_rotation,Match rotation
+mode_original,Use game sprite
+mode_auto_help,Animates when work slots contain items
+mode_auto_wine_rack,Animates when the bottle rack is full
+mode_auto_recharger,Animates when all bays hold fully charged batteries
+unavailable,Animation unavailable
+close,Close
+hotkey_enabled,Enable appearance shortcut
+hotkey_help,Hover over a supported machine and press the assigned key to choose a playback mode.
+hotkey_key,Appearance shortcut
+hotkey_prompt,Press the new key. Esc cancels.
+hotkey_cancel,Cancel
+hotkey_section,Shortcut
+mod_description,Vanilla machines animate automatically when their work slots contain items and return to the game sprite when empty. Hover and press F7 to choose a playback mode for each machine. The mode is saved with the machine. The shortcut can be disabled or rebound in the gear settings.
+mod_name,Vanilla Machine Animations
+playback_section,Playback
+automatic_rule,Automatic mode
+automatic_contents,Items in work slots (default)
+automatic_vanilla,Vanilla operating logic
+ignore_module_only,Ignore modules alone
+check_power,Check power and battery charge
+low_frame_rate,Low frame rate mode
+low_frame_rate_help,Plays every other animation frame at the original cycle speed and limits animation refresh to 30 updates per second.
+check_power_help,In Automatic mode, machines that need power show the game sprite when power is unavailable or insufficient.
+automatic_vanilla_help,Follows the machine's operating state
+ignore_module_only_help,In Automatic mode, a machine with only upgrade modules keeps its game sprite.
+mode_auto_modules_help,Work items or modules trigger animation
+context_toggle_enabled,Open Appearance from right-click Toggle
+context_toggle_help,Uses the game's Toggle button. The appearance shortcut is independent.
+automatic_sprite,Follow vanilla sprite changes
+automatic_sprite_help,Follows vanilla sprite states; otherwise uses default automatic rules.
+fridge_appearance,Fridge appearance
+preview_appearance,Appearance / animation
+fridge_original,Original
+fridge_wine,Wine bottles
+fridge_icecream,Ice cream
+fridge_beverages,Beverages
+fridge_food,Food
+fridge_assorted,Assorted
+ignore_cage_durability,Cage durability does not affect animation
+ignore_cage_durability_help,On by default. Zero durability does not block Automatic playback; other conditions still apply. Turn off to stop at zero durability. Does not change durability or animal husbandry.

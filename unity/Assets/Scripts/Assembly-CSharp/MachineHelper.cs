@@ -365,7 +365,7 @@ public class MachineHelper
 		return gameItem;
 	}
 
-	public static bool TryDrawCyclePower(GameItem machine, GameSlotInventory batterySlot)
+	public static bool TryDrawCyclePower_Orig(GameItem machine, GameSlotInventory batterySlot)
 	{
 		if (batterySlot == null || batterySlot.childItem == null)
 		{
@@ -375,7 +375,32 @@ public class MachineHelper
 		return PowerHelper.DrawPowerSource(batterySlot.childItem, machinePowerUsage);
 	}
 
-	public static void OnMachineActioned(GameItem machine, GameInventory moduleGrid)
+	public static bool TryDrawCyclePower(GameItem machine, GameSlotInventory batterySlot)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = machine;
+		__args[1] = batterySlot;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHelper), "TryDrawCyclePower", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TryDrawCyclePower_Orig((GameItem)__args[0], (GameSlotInventory)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
+	}
+
+	public static void OnMachineActioned_Orig(GameItem machine, GameInventory moduleGrid)
 	{
 		Debug.Log("Machine actioned, activating module effects.");
 		foreach (GameItem childItem in moduleGrid.childItems)
@@ -385,5 +410,29 @@ public class MachineHelper
 		ModuleEffectHelper.ComputeAllModuleTempStat(moduleGrid.childItems);
 		ModuleHelper.ComputeModuleEffect(moduleGrid, null, machine);
 		ModuleHelper.ApplyBasicModuleEffect(moduleGrid, null, machine);
+	}
+
+	public static void OnMachineActioned(GameItem machine, GameInventory moduleGrid)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = machine;
+		__args[1] = moduleGrid;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(MachineHelper), "OnMachineActioned", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OnMachineActioned_Orig((GameItem)__args[0], (GameInventory)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, null);
 	}
 }

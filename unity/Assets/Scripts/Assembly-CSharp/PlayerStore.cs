@@ -2527,7 +2527,7 @@ public class PlayerStore
 		TryAddDirectSellingItemToTable(identifier, isOwend, isStolen, ignorePerk, forcedHeat);
 	}
 
-	public bool TryAddDirectSellingItemToTable(string identifier, bool isOwend = false, bool isStolen = false, bool ignorePerk = false, int forcedHeat = 0)
+	public bool TryAddDirectSellingItemToTable_Orig(string identifier, bool isOwend = false, bool isStolen = false, bool ignorePerk = false, int forcedHeat = 0)
 	{
 		if (EmporiumEntry.Instance != null && EmporiumEntry.Instance.frontInvinvElement != null && !EmporiumEntry.Instance.frontInvinvElement.CanTakeAnything())
 		{
@@ -2537,12 +2537,40 @@ public class PlayerStore
 		return TryAddDirectSellingItemToTable(DirectoryMaster.Item(identifier), isOwend, isStolen, ignorePerk, forcedHeat);
 	}
 
+	public bool TryAddDirectSellingItemToTable(string identifier, bool isOwend = false, bool isStolen = false, bool ignorePerk = false, int forcedHeat = 0)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[5];
+		__args[0] = identifier;
+		__args[1] = isOwend;
+		__args[2] = isStolen;
+		__args[3] = ignorePerk;
+		__args[4] = forcedHeat;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "TryAddDirectSellingItemToTable", 5);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TryAddDirectSellingItemToTable_Orig((string)__args[0], (bool)__args[1], (bool)__args[2], (bool)__args[3], (int)__args[4]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
+	}
+
 	public void AddDirectSellingItemToTable(GameItem gameItem, bool isOwend = false, bool isStolen = false, bool ignorePerk = false, int forcedHeat = 0)
 	{
 		TryAddDirectSellingItemToTable(gameItem, isOwend, isStolen, ignorePerk, forcedHeat);
 	}
 
-	public bool TryAddDirectSellingItemToTable(GameItem gameItem, bool isOwend = false, bool isStolen = false, bool ignorePerk = false, int forcedHeat = 0)
+	public bool TryAddDirectSellingItemToTable_Orig(GameItem gameItem, bool isOwend = false, bool isStolen = false, bool ignorePerk = false, int forcedHeat = 0)
 	{
 		if (gameItem == null)
 		{
@@ -2570,6 +2598,34 @@ public class PlayerStore
 		}
 		StartingPerkContent.HandleGamblingAddictionItemAdded(gameItem);
 		return true;
+	}
+
+	public bool TryAddDirectSellingItemToTable(GameItem gameItem, bool isOwend = false, bool isStolen = false, bool ignorePerk = false, int forcedHeat = 0)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[5];
+		__args[0] = gameItem;
+		__args[1] = isOwend;
+		__args[2] = isStolen;
+		__args[3] = ignorePerk;
+		__args[4] = forcedHeat;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "TryAddDirectSellingItemToTable", 5);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TryAddDirectSellingItemToTable_Orig((GameItem)__args[0], (bool)__args[1], (bool)__args[2], (bool)__args[3], (int)__args[4]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (bool)__result;
 	}
 
 	public void AddDirectSellingItemToTableMiddle(GameItem gameItem, bool isOwend = false)
@@ -2643,7 +2699,7 @@ public class PlayerStore
 		return CanSellThisItem(currentNegociatedItem, ignoreBudget);
 	}
 
-	public void BuyItemFromTable()
+	public void BuyItemFromTable_Orig()
 	{
 		if (EmporiumEntry.Instance.backInvinvElement.childItems.Count != 0 && CanBuyItemFromTable())
 		{
@@ -2651,7 +2707,29 @@ public class PlayerStore
 		}
 	}
 
-	public void BuyItem(GameItem item)
+	public void BuyItemFromTable()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "BuyItemFromTable", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuyItemFromTable_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
+	}
+
+	public void BuyItem_Orig(GameItem item)
 	{
 		instance.currentClientInstance.GetClientBlueprint();
 		int num = 0;
@@ -2665,6 +2743,29 @@ public class PlayerStore
 			ItemFeatureList.RemovePerfumeFeatures(item);
 			item.OnAddedToWeightedArea(ignoreOnItemAddedToWeighted: true);
 		}
+	}
+
+	public void BuyItem(GameItem item)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = item;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "BuyItem", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuyItem_Orig((GameItem)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void MoveDealItemToInventory(GameItem item)
@@ -2682,7 +2783,7 @@ public class PlayerStore
 		}
 	}
 
-	public void OnItemBought(GameItem gameItem, int cost)
+	public void OnItemBought_Orig(GameItem gameItem, int cost)
 	{
 		gameItem.DisableTag("ALREADY_CONFRONTED_TAG");
 		StoreClient clientBlueprint = instance.currentClientInstance.GetClientBlueprint();
@@ -2705,6 +2806,30 @@ public class PlayerStore
 		GeneralHelper.SetItemOwned(gameItem);
 		gameItem.RemoveFeatureRelatedToEvent();
 		gameItem.RemoveFeatureTemporaryBuying();
+	}
+
+	public void OnItemBought(GameItem gameItem, int cost)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = gameItem;
+		__args[1] = cost;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "OnItemBought", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				OnItemBought_Orig((GameItem)__args[0], (int)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void BuyAllItemFromTable()
@@ -2920,7 +3045,7 @@ public class PlayerStore
 		OnWeightedAreaChanged();
 	}
 
-	public void HandleAutoNegoUIDisplay(GameItem gameItem)
+	public void HandleAutoNegoUIDisplay_Orig(GameItem gameItem)
 	{
 		if (!EmporiumOption.AutoOpenNegotiationUI || currentClientInstance == null || !Instance.isClientArrived)
 		{
@@ -2967,6 +3092,29 @@ public class PlayerStore
 		{
 			NegociationUIManager.Instance.OpenUI();
 		}
+	}
+
+	public void HandleAutoNegoUIDisplay(GameItem gameItem)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = gameItem;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(PlayerStore), "HandleAutoNegoUIDisplay", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				HandleAutoNegoUIDisplay_Orig((GameItem)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void AddedItemToMainInvArea(GameItem gameItem)

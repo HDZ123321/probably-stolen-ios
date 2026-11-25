@@ -66,7 +66,7 @@ public class StoreUI : MonoBehaviour
 		ApplyZoom(num);
 	}
 
-	private void ApplyZoom(int level)
+	private void ApplyZoom_Orig(int level)
 	{
 		currentZoomLevel = level;
 		Transform obj = ((zoomRoot != null) ? zoomRoot : base.transform);
@@ -82,6 +82,29 @@ public class StoreUI : MonoBehaviour
 			num *= component.DockScaleRatio;
 		}
 		obj.localScale = new Vector3(num, num, obj.localScale.z);
+	}
+
+	private void ApplyZoom(int level)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = level;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreUI), "ApplyZoom", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				ApplyZoom_Orig((int)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void OnDisable()

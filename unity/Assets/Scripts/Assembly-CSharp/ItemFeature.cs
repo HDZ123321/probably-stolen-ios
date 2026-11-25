@@ -290,11 +290,33 @@ public class ItemFeature
 		return fakeCondition.display;
 	}
 
-	public void DiscoverFeature()
+	public void DiscoverFeature_Orig()
 	{
 		isFeatureDiscovered = true;
 		NotebookUIManager.Instance.UpdateUI();
 		NotebookUIManager.Instance.OnFeatureDiscovered();
+	}
+
+	public void DiscoverFeature()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemFeature), "DiscoverFeature", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				DiscoverFeature_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public bool IsFeatureDiscovered()
@@ -302,9 +324,32 @@ public class ItemFeature
 		return isFeatureDiscovered;
 	}
 
-	public void SetFeatureDiscovered(bool value)
+	public void SetFeatureDiscovered_Orig(bool value)
 	{
 		isFeatureDiscovered = value;
+	}
+
+	public void SetFeatureDiscovered(bool value)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = value;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemFeature), "SetFeatureDiscovered", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				SetFeatureDiscovered_Orig((bool)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public static ItemFeature CreateFeatureFromNegociationData(NegociationData negociationData)
@@ -443,7 +488,7 @@ public class ItemFeature
 		return dialogue;
 	}
 
-	public void SetExposed(bool value)
+	public void SetExposed_Orig(bool value)
 	{
 		isFeatureExposed = value;
 		if (useCondition)
@@ -457,6 +502,29 @@ public class ItemFeature
 				fakeCondition.ExecuteOnActivateAction(EmporiumEntry.Instance.FindItemByUniqueID(parentItemUniqueId));
 			}
 		}
+	}
+
+	public void SetExposed(bool value)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = value;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemFeature), "SetExposed", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				SetExposed_Orig((bool)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public bool WillClientExposeFeature()
@@ -509,9 +577,32 @@ public class ItemFeature
 		return false;
 	}
 
-	public void SetPublicHidden(bool val)
+	public void SetPublicHidden_Orig(bool val)
 	{
 		isPublicHidden = val;
+	}
+
+	public void SetPublicHidden(bool val)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = val;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ItemFeature), "SetPublicHidden", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				SetPublicHidden_Orig((bool)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public bool GetPublicHidden()

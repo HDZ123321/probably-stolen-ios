@@ -1,0 +1,47 @@
+appearance,机器外观
+current_mode,当前：{0}
+preview_original,原版贴图
+preview_animated,动画预览
+mode_auto,自动
+mode_always,始终播放
+adapt_rotation,适配旋转
+mode_original,使用原版
+mode_auto_help,作业槽内有物品时播放动画
+mode_auto_wine_rack,酒瓶放满后播放动画
+mode_auto_recharger,电池放满且全部充满后播放动画
+unavailable,动画不可用
+close,关闭
+hotkey_enabled,启用外观快捷键
+hotkey_help,将鼠标悬停在支持的机器上，按设定的键选择动画模式。
+hotkey_key,外观快捷键
+hotkey_prompt,按下新键，按 Esc 取消。
+hotkey_cancel,取消
+hotkey_section,快捷键
+mod_description,原版机器的作业槽内有物品时自动播放动画，清空后恢复原版。悬停按 F7 可逐台选择使用原版、自动或始终播放。设置随存档保存，快捷键可在齿轮设置中关闭或更改。
+mod_name,原版机器运行动画 / Vanilla Machine Animations
+playback_section,播放设置
+automatic_rule,自动模式
+automatic_contents,作业槽内有物品（默认）
+automatic_vanilla,原版运行逻辑
+ignore_module_only,模组不识别为运行
+check_power,检查供电与电池电量
+low_frame_rate,低帧率模式
+low_frame_rate_help,隔一帧播放并保持原循环速度，动画刷新上限约为每秒 30 次。
+check_power_help,自动模式下，需要用电的机器在断电、电池耗尽或供电不足时显示原版贴图。
+automatic_vanilla_help,按机器原版运行状态播放
+ignore_module_only_help,自动模式下，仅放入升级模组时显示原版贴图。
+mode_auto_modules_help,作业物品或升级模组可触发动画
+context_toggle_enabled,右键「切换」打开外观
+context_toggle_help,使用原版右键菜单里的「切换」。外观快捷键可独立使用。
+automatic_sprite,跟随原版贴图切换
+automatic_sprite_help,随原版贴图状态播放；无切换时沿用默认自动。
+fridge_appearance,冰箱外观
+preview_appearance,外观 / 动画
+fridge_original,原版外观
+fridge_wine,酒瓶
+fridge_icecream,冰淇淋
+fridge_beverages,饮料
+fridge_food,食品
+fridge_assorted,综合混放
+ignore_cage_durability,养殖笼耐久不影响动画
+ignore_cage_durability_help,默认开启。耐久耗尽也不阻止自动播放；仍按当前规则判断动物或物品。关闭后耐久为零时停止自动播放。不修改耐久数值或养殖机制。

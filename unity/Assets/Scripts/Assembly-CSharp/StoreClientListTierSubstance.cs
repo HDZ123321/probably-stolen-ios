@@ -20,7 +20,7 @@ public class StoreClientListTierSubstance
 
 	private static List<string> upperLevelHedonistBudgetKeys = new List<string> { "dialog_upper_hedonist_budget_1", "dialog_upper_hedonist_budget_2", "dialog_upper_hedonist_budget_3" };
 
-	public static StoreClient CreateDesperateAddict()
+	public static StoreClient CreateDesperateAddict_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "desperateAddict";
@@ -57,7 +57,30 @@ public class StoreClientListTierSubstance
 		return storeClient;
 	}
 
-	public static StoreClient CreateWornOutSpacer()
+	public static StoreClient CreateDesperateAddict()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListTierSubstance), "CreateDesperateAddict", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateDesperateAddict_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateWornOutSpacer_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "wornOutSpacer";
@@ -92,7 +115,30 @@ public class StoreClientListTierSubstance
 		return storeClient;
 	}
 
-	public static StoreClient CreateUpperLevelHedonist()
+	public static StoreClient CreateWornOutSpacer()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListTierSubstance), "CreateWornOutSpacer", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateWornOutSpacer_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
+	}
+
+	public static StoreClient CreateUpperLevelHedonist_Orig()
 	{
 		StoreClient storeClient = new StoreClient();
 		storeClient.identifier = "upperLevelHedonist";
@@ -125,5 +171,28 @@ public class StoreClientListTierSubstance
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+	}
+
+	public static StoreClient CreateUpperLevelHedonist()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(StoreClientListTierSubstance), "CreateUpperLevelHedonist", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = CreateUpperLevelHedonist_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (StoreClient)__result;
 	}
 }

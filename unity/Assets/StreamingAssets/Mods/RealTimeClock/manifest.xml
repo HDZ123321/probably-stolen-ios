@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModManifest>
+  <ID>user.realtimeclock</ID>
+  <Name>Real Time Clock 現實時鐘</Name>
+  <Author>La Man</Author>
+  <ModVersion>1.6.0</ModVersion>
+  <Description>在店裡掛上小電子鐘，顯示你電腦的當地時間，附太陽／月亮／公雞圖示；最多可在 4 個位置同時裝。點時鐘可以設鬧鐘（幾點響或幾分鐘後），也能在「外觀」分頁替每台時鐘換外框顏色。設定在「選項」裡。字型：WD-XL 滑油字（SIL Open Font License 1.1）。Small in-store clocks showing your PC's local time with sun / moon / rooster icons; put up to 4 around the shop. Click a clock to set an alarm (at a time or after a countdown) or change its frame colour in the Look tab. Settings are in Options. Font: WD-XL Lubrifont (SIL Open Font License 1.1).</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies />
+  <Capabilities />
+</ModManifest>
+

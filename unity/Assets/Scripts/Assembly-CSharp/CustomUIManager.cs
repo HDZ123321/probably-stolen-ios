@@ -378,10 +378,32 @@ public class CustomUIManager : MonoBehaviour
 		PruneDeadWindows();
 	}
 
-	private void Update()
+	private void Update_Orig()
 	{
 		UpdateTooltip();
 		HandleEscape();
+	}
+
+	private void Update()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(CustomUIManager), "Update", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				Update_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public static CustomUIBuilder Window(string id, string title = null, string layerId = "overlay")
@@ -580,7 +602,7 @@ public class CustomUIManager : MonoBehaviour
 		}
 	}
 
-	private void HandleEscape()
+	private void HandleEscape_Orig()
 	{
 		if (!KeyBindHelper.GetBackDown() || StoreUIManager.IsTextFieldFocused())
 		{
@@ -596,6 +618,28 @@ public class CustomUIManager : MonoBehaviour
 				break;
 			}
 		}
+	}
+
+	private void HandleEscape()
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[0];
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(CustomUIManager), "HandleEscape", 0);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				HandleEscape_Orig();
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public bool HasEscapeTarget()
@@ -878,7 +922,7 @@ public class CustomUIManager : MonoBehaviour
 		PositionTooltip();
 	}
 
-	private static GameObject BuildDefaultTooltip(RectTransform parent)
+	internal static GameObject BuildDefaultTooltip(RectTransform parent)
 	{
 		GameObject gameObject = new GameObject("custom_ui_tooltip", typeof(RectTransform));
 		RectTransform rectTransform = gameObject.transform as RectTransform;
@@ -985,7 +1029,7 @@ public class CustomUIManager : MonoBehaviour
 		holdRingInstance.transform.position = mousePosition;
 	}
 
-	private void FollowDock(Transform popup)
+	internal void FollowDock(Transform popup)
 	{
 		Canvas dockCanvas = LetterboxManager.DockCanvas;
 		RectTransform dockRoot = LetterboxManager.DockRoot;

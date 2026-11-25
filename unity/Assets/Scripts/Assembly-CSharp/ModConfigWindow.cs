@@ -18,7 +18,7 @@ public static class ModConfigWindow
 
 	private const string TOOLTIP_LINK_PREFIX = "modcfg:";
 
-	public static CustomUIWindow Open(LoadedMod mod)
+	public static CustomUIWindow Open_Orig(LoadedMod mod)
 	{
 		if (mod == null)
 		{
@@ -39,7 +39,7 @@ public static class ModConfigWindow
 		bool flag = StoreUIManager.Instance != null;
 		string layerId = (flag ? "meta" : "menu");
 		CustomUIWindow window = null;
-		CustomUIBuilder customUIBuilder = instance.CreateWindow("mod_config:" + mod.Manifest.ID, mod.Manifest.Name, layerId, instance.optionUIPrefab).SetCloseOnEscape(!flag);
+		CustomUIBuilder customUIBuilder = instance.CreateWindow("mod_config:" + mod.Manifest.ID, RandomPortraitLibrary.PortraitText.ModTitle(mod.Manifest), layerId, instance.optionUIPrefab).SetCloseOnEscape(!flag);
 		customUIBuilder.BeginScrollFlexible();
 		foreach (string section in config.Sections)
 		{
@@ -82,7 +82,31 @@ public static class ModConfigWindow
 		return window;
 	}
 
-	private static void BuildEntry(CustomUIBuilder b, ModConfig config, ConfigEntry entry)
+	public static CustomUIWindow Open(LoadedMod mod)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = mod;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "Open", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = Open_Orig((LoadedMod)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (CustomUIWindow)__result;
+	}
+
+	private static void BuildEntry_Orig(CustomUIBuilder b, ModConfig config, ConfigEntry entry)
 	{
 		string text = Safe(entry.Label, entry.Key);
 		if (entry.Tooltip != null)
@@ -118,6 +142,31 @@ public static class ModConfigWindow
 		b.End();
 	}
 
+	private static void BuildEntry(CustomUIBuilder b, ModConfig config, ConfigEntry entry)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = b;
+		__args[1] = config;
+		__args[2] = entry;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "BuildEntry", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				BuildEntry_Orig((CustomUIBuilder)__args[0], (ModConfig)__args[1], (ConfigEntry)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, null);
+	}
+
 	private static bool IsNumber(Type type)
 	{
 		if (!(type == typeof(int)))
@@ -127,7 +176,7 @@ public static class ModConfigWindow
 		return true;
 	}
 
-	private static object ReadWidget(ConfigEntry entry, CustomUIElement element)
+	private static object ReadWidget_Orig(ConfigEntry entry, CustomUIElement element)
 	{
 		Type valueType = entry.ValueType;
 		if (valueType == typeof(bool))
@@ -176,7 +225,32 @@ public static class ModConfigWindow
 		return text;
 	}
 
-	private static void WriteWidget(ConfigEntry entry, CustomUIElement element, object value)
+	private static object ReadWidget(ConfigEntry entry, CustomUIElement element)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = entry;
+		__args[1] = element;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "ReadWidget", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = ReadWidget_Orig((ConfigEntry)__args[0], (CustomUIElement)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+		return (object)__result;
+	}
+
+	private static void WriteWidget_Orig(ConfigEntry entry, CustomUIElement element, object value)
 	{
 		Type valueType = entry.ValueType;
 		if (valueType == typeof(bool))
@@ -195,6 +269,31 @@ public static class ModConfigWindow
 		{
 			element.SetString(ConfigEntry.Format(value));
 		}
+	}
+
+	private static void WriteWidget(ConfigEntry entry, CustomUIElement element, object value)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[3];
+		__args[0] = entry;
+		__args[1] = element;
+		__args[2] = value;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModConfigWindow), "WriteWidget", 3);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				WriteWidget_Orig((ConfigEntry)__args[0], (CustomUIElement)__args[1], (object)__args[2]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, false, ref __state, null);
 	}
 
 	private static void Apply(CustomUIWindow window, ModConfig config)

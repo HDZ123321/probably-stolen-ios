@@ -61,7 +61,7 @@ public class SlotMarker
 		OverlayHandler.current.UpdateInventoryStateUI();
 	}
 
-	public int TryAcceptOnce(int amount = -1)
+	public int TryAcceptOnce_Orig(int amount = -1)
 	{
 		if (item == null)
 		{
@@ -100,6 +100,30 @@ public class SlotMarker
 			return amount;
 		}
 		return 0;
+	}
+
+	public int TryAcceptOnce(int amount = -1)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[1];
+		__args[0] = amount;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(SlotMarker), "TryAcceptOnce", 1);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, true, ref __state))
+		{
+			try
+			{
+				__result = TryAcceptOnce_Orig((int)__args[0]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, true, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, true, ref __state, null);
+		return (int)__result;
 	}
 
 	public int AcceptUnchecked()

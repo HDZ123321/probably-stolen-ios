@@ -80,16 +80,41 @@ public static class KeyBindHelper
 
 	public static string CapturingOptionId => capturingOptionId;
 
-	public static bool SuppressHotkeys
+		public static bool SuppressHotkeys
 	{
 		get
 		{
-			if (capturingOptionId == null)
+			object __state = null;
+			object __result = null;
+			object[] __args = new object[0];
+			System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(KeyBindHelper), "SuppressHotkeys", 0);
+			if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, null, __args, ref __result, true, ref __state))
 			{
-				return captureEndFrame == Time.frameCount;
+				try
+				{
+					__result = SuppressHotkeys_Orig();
+				}
+				catch (System.Exception __error)
+				{
+					HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, __error);
+					throw;
+				}
 			}
-			return true;
+			HarmonyLib.HarmonyInvoker.RunPostfixes(__original, null, __args, ref __result, true, ref __state);
+			HarmonyLib.HarmonyInvoker.RunFinalizers(__original, null, __args, ref __result, true, ref __state, null);
+			return (bool)__result;
 		}
+	}
+
+	private static bool SuppressHotkeys_Orig()
+	{
+
+		if (capturingOptionId == null)
+		{
+			return captureEndFrame == Time.frameCount;
+		}
+		return true;
+	
 	}
 
 	static KeyBindHelper()

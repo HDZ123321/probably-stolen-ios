@@ -1,0 +1,62 @@
+# Mod Manager - 简体中文
+# key,value
+window_title,模组管理器
+header_list,已安装模组
+label_list_summary,共 {0} 个，{1} 个已启用
+label_no_mods,Mods 文件夹里没有找到模组。
+label_no_selection,在左侧选择一个模组。
+state_enabled,已启用
+state_disabled,未启用
+state_error,出错
+field_author,作者
+field_game_versions,适配版本
+field_state,状态
+field_trust,信任
+field_verdict,校验
+field_capabilities,能力
+field_undeclared,未声明
+field_prerequisites,前置
+field_unlisted,未列出的 DLL
+field_folder,目录
+field_error,错误
+label_none,无
+label_not_scanned,尚未扫描。
+label_no_findings,没有发现项。
+label_hard_flags,硬性标记
+label_findings,发现项
+button_refresh,刷新
+button_report,导出报告
+button_config,打开设置
+button_close,关闭
+button_copy_path,复制目录
+button_copy_report,复制为文本
+button_game_panel,打开游戏模组面板
+status_no_selection,请先选择一个模组。
+status_no_config,{0} 没有设置项。
+status_config_failed,无法打开 {0} 的设置窗口。
+status_config_opened,设置窗口已打开。
+status_copied,已复制到剪贴板。
+status_no_game_panel,游戏自带的模组面板当前不可用。
+status_report_failed,无法写出报告。
+status_report_failed_reason,无法写出报告：{0}
+status_report_written,报告已写入 {0}
+option_hotkey,打开模组管理器
+option_hotkey_tip,打开模组管理器窗口的按键。
+option_show_disabled,显示未启用的模组
+option_show_disabled_tip,一并列出已安装但关闭的模组。
+option_show_workshop,显示创意工坊模组
+option_show_workshop_tip,一并列出从创意工坊安装的模组。
+option_verbose,详细输出
+option_verbose_tip,在导出文件里写出完整扫描结果。
+option_max_findings,显示发现数
+option_max_findings_tip,每个模组最多列出多少条扫描发现。
+section_keys,模组管理器
+cap_files,文件
+cap_network,网络
+cap_process,进程
+cap_dynamic_code,动态代码
+cap_native,原生代码
+cap_reflection_external,外部反射
+cap_steam,Steam
+cap_steam_auth,Steam 验证
+cap_threads,线程

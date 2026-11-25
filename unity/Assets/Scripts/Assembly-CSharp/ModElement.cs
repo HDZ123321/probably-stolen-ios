@@ -34,11 +34,35 @@ public class ModElement : MonoBehaviour, IBeginDragHandler, IEventSystemHandler,
 		canvasGroup = GetComponent<CanvasGroup>();
 	}
 
-	public void Init(string id, string name)
+	public void Init_Orig(string id, string name)
 	{
 		ModID = id;
 		ModName = name;
 		ScriptFontSwap.Apply(modNameTMP, name);
+	}
+
+	public void Init(string id, string name)
+	{
+		object __state = null;
+		object __result = null;
+		object[] __args = new object[2];
+		__args[0] = id;
+		__args[1] = name;
+		System.Reflection.MethodBase __original = HarmonyLib.HarmonyOriginals.Resolve(typeof(ModElement), "Init", 2);
+		if (HarmonyLib.HarmonyInvoker.RunPrefixes(__original, this, __args, ref __result, false, ref __state))
+		{
+			try
+			{
+				Init_Orig((string)__args[0], (string)__args[1]);
+			}
+			catch (System.Exception __error)
+			{
+				HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, __error);
+				throw;
+			}
+		}
+		HarmonyLib.HarmonyInvoker.RunPostfixes(__original, this, __args, ref __result, false, ref __state);
+		HarmonyLib.HarmonyInvoker.RunFinalizers(__original, this, __args, ref __result, false, ref __state, null);
 	}
 
 	public void OnClick()

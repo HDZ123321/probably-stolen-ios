@@ -1,0 +1,47 @@
+appearance,Apparence de la machine
+current_mode,Mode actuel : {0}
+preview_original,Graphisme d’origine
+preview_animated,Aperçu animé
+mode_auto,Automatique
+mode_always,Toujours animé
+adapt_rotation,Adapter à la rotation
+mode_original,Utiliser l’original
+mode_auto_help,S’anime si les emplacements de travail sont occupés
+mode_auto_wine_rack,S’anime quand le casier à bouteilles est plein
+mode_auto_recharger,S’anime si chaque emplacement contient une batterie chargée à fond
+unavailable,Animation indisponible
+close,Fermer
+hotkey_enabled,Activer le raccourci d’apparence
+hotkey_help,Survolez une machine compatible et appuyez sur la touche attribuée.
+hotkey_key,Raccourci d’apparence
+hotkey_prompt,Appuyez sur la nouvelle touche. Échap annule.
+hotkey_cancel,Annuler
+hotkey_section,Raccourci clavier
+mod_description,Les machines d’origine s’animent automatiquement quand leurs emplacements de travail contiennent des objets. Elles retrouvent leur graphisme d’origine une fois vides. Survolez une machine et appuyez sur F7 pour choisir son mode. Le choix est enregistré dans la sauvegarde. Le raccourci se désactive ou se modifie dans les paramètres.
+mod_name,Animations des machines d’origine
+playback_section,Lecture
+automatic_rule,Mode automatique
+automatic_contents,Objets dans les emplacements de travail (par défaut)
+automatic_vanilla,Logique de fonctionnement du jeu
+ignore_module_only,Ignorer les modules seuls
+check_power,Vérifier l’alimentation et la batterie
+low_frame_rate,Mode à faible fréquence d’images
+low_frame_rate_help,Lit une image sur deux en conservant la durée du cycle et limite les mises à jour à 30 par seconde.
+check_power_help,En mode Automatique, les machines électriques affichent leur graphisme d’origine si l’alimentation est absente ou insuffisante.
+automatic_vanilla_help,Suit l’état de fonctionnement de la machine
+ignore_module_only_help,En mode automatique, une machine qui ne contient que des modules conserve son graphisme d’origine.
+mode_auto_modules_help,Les objets de travail ou les modules déclenchent l’animation
+context_toggle_enabled,Ouvrir Apparence avec Basculer dans le menu contextuel
+context_toggle_help,Utilise le bouton Basculer du jeu. Le raccourci d’apparence fonctionne indépendamment.
+automatic_sprite,Suivre le sprite d’origine
+automatic_sprite_help,Suit le sprite d’origine ; sinon utilise les règles automatiques habituelles.
+fridge_appearance,Aspect du réfrigérateur
+preview_appearance,Aspect / animation
+fridge_original,Original
+fridge_wine,Bouteilles de vin
+fridge_icecream,Glace
+fridge_beverages,Boissons
+fridge_food,Aliments
+fridge_assorted,Assortiment
+ignore_cage_durability,La durabilité de la cage n'affecte pas l'animation
+ignore_cage_durability_help,Activé par défaut. Une durabilité nulle ne bloque pas la lecture automatique; les autres conditions restent valables. Désactivé elle s'arrête à zéro. Ne modifie ni la durabilité ni l'élevage.
