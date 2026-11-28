@@ -137,7 +137,15 @@ public class ModLoader : MonoBehaviour
 					return text;
 				}
 			}
-			else if (!(assembly == typeof(ModLoader).Assembly))
+			else if (assembly == typeof(ModLoader).Assembly)
+			{
+				string text3 = ModIdOfType(methodBase.DeclaringType);
+				if (text3 != null)
+				{
+					return text3;
+				}
+			}
+			else
 			{
 				string text2 = ModIdOfAssembly(assembly, folders);
 				if (text2 != null)
@@ -147,6 +155,19 @@ public class ModLoader : MonoBehaviour
 			}
 		}
 		return null;
+	}
+
+	public static string ModIdOfType(Type type)
+	{
+		if (type == null)
+		{
+			return null;
+		}
+		while (type.DeclaringType != null)
+		{
+			type = type.DeclaringType;
+		}
+		return Mobile.BakedModRegistry.IdOfType(type);
 	}
 
 	private static string TranspilingModOf(StackFrame frame, MethodBase replacement, List<(LoadedMod mod, string folder)> folders)
