@@ -143,13 +143,15 @@ internal static class IntroNoticeVisual
 		//IL_0029: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0033: Expected O, but got Unknown
 		//IL_0034: Expected O, but got Unknown
-		return new GUIStyle(GUI.skin.label)
+		GUIStyle gUIStyle = new GUIStyle(GUI.skin.label)
 		{
 			wordWrap = wrap,
 			richText = true,
 			alignment = (TextAnchor)0,
 			padding = new RectOffset(0, 0, 0, 0)
 		};
+		SmartGuiFont.Apply(gUIStyle);
+		return gUIStyle;
 	}
 
 	internal static void Draw(Rect rect, float remaining)

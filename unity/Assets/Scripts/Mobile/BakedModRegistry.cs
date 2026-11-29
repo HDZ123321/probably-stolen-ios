@@ -225,6 +225,7 @@ namespace Mobile
                 typeof(ModManagerMod),
                 typeof(ModManagerPanel),
                 typeof(ModManagerSettings),
+                typeof(ModManagerTicker),
             } },
             new Entry { Id = "purchase_stay_counter", Folder = "PurchaseStayCounter", Implementation = typeof(PurchaseStayCounter.Core), PatchClasses = new Type[] { typeof(PurchaseStayCounter.Diag_BuyItem), typeof(PurchaseStayCounter.Diag_OnItemBought), typeof(PurchaseStayCounter.PlayerStore_BuyItemFromTable_Patch), typeof(PurchaseStayCounter.PlayerStore_BuyItem_Patch) }, Types = new Type[] {
                 typeof(PurchaseStayCounter.Core),
@@ -515,6 +516,7 @@ namespace Mobile
                 typeof(SmartInventoryArrange.SettingsVisualStyle),
                 typeof(SmartInventoryArrange.SmartArrangeMod),
                 typeof(SmartInventoryArrange.SmartArrangeMonoMod),
+                typeof(SmartInventoryArrange.SmartGuiFont),
                 typeof(SmartInventoryArrange.SmartInsertController),
                 typeof(SmartInventoryArrange.SmartInsertDragStart),
                 typeof(SmartInventoryArrange.SmartInsertFeedback),

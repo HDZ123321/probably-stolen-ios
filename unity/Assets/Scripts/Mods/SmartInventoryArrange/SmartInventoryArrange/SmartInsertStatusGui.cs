@@ -178,6 +178,7 @@ internal static class SmartInsertStatusGui
 					fontSize = 16,
 					alignment = (TextAnchor)3
 				};
+				SmartGuiFont.Apply(_label);
 			}
 			float num = Math.Max(1, Math.Min(570, Screen.width - 20));
 			float num2 = Math.Max(1f, num - 24f);
@@ -205,6 +206,7 @@ internal static class SmartInsertStatusGui
 						fontSize = 16,
 						alignment = (TextAnchor)4
 					};
+					SmartGuiFont.Apply(_closeLabel);
 				}
 				_closeLabel.normal.textColor = new Color(0.9f, 0.94f, 0.96f, 1f);
 				Rect val2 = default(Rect);

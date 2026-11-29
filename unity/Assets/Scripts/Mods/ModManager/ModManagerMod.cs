@@ -10,6 +10,51 @@ public sealed class ModManagerMod : IMod
 
 	private bool running;
 
+	private GameObject tickerHost;
+
+	private ModManagerTicker ticker;
+
+	/// <summary>
+	/// True once <see cref="OnEnable"/> has run and before <see cref="OnDisable"/>.
+	/// The mod panel UI uses it to decide whether the "Mod Manager" entry can do anything.
+	/// </summary>
+	public static bool IsRunning { get; private set; }
+
+	/// <summary>
+	/// Opens the manager window when the mod is enabled. Called by the mod panel in the main
+	/// menu, which is the only entry a touch device can reach: the hotkey needs a keyboard,
+	/// and the debug panel that hosts <c>AddDebugFunction</c> needs a <c>dev.txt</c> marker
+	/// inside the read-only app bundle.
+	/// </summary>
+	public static bool TryToggle()
+	{
+		if (!IsRunning)
+		{
+			return false;
+		}
+		ModManagerPanel.Toggle();
+		return true;
+	}
+
+	/// <summary>
+	/// Caption for the mod panel's entry. Uses the mod's own localized string when it is
+	/// running, and a plain English label otherwise, because the localization files are
+	/// only loaded for enabled mods.
+	/// </summary>
+	public static string Label()
+	{
+		if (!IsRunning)
+		{
+			return "Mod Manager";
+		}
+		string text = ModManagerPanel.L("window_title");
+		if (string.IsNullOrEmpty(text) || text == "window_title")
+		{
+			return "Mod Manager";
+		}
+		return text;
+	}
+
 	public void Init(ModManifest manifest)
 	{
 		//IL_0002: Unknown result type (might be due to invalid IL or missing references)
@@ -24,6 +69,7 @@ public sealed class ModManagerMod : IMod
 		if (!running)
 		{
 			running = true;
+			IsRunning = true;
 			ModManagerSettings.Load(log);
 			ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
 			ModHelper.AddDebugFunction("modmanager", "Mod Manager", "Open the mod manager", (Action)ModManagerPanel.Toggle, true);
@@ -33,7 +79,7 @@ public sealed class ModManagerMod : IMod
 				//IL_0000: Unknown result type (might be due to invalid IL or missing references)
 				ModManagerSettings.Hotkey = key;
 			}, (Func<string>)(() => ModManagerPanel.L("option_hotkey_tip")));
-			ModHelper.StartCoroutine("modmanager", WatchHotkey());
+			StartTicker();
 			if (log != null)
 			{
 				log.Log((object)("ready, press " + ((object)ModManagerSettings.Hotkey/*cast due to constrained. prefix*/).ToString() + " to open the mod manager"));
@@ -46,6 +92,8 @@ public sealed class ModManagerMod : IMod
 		if (running)
 		{
 			running = false;
+			IsRunning = false;
+			StopTicker();
 			ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
 			ModHelper.RemoveDebugFunctions("modmanager");
 			ModHelper.RemoveGameOptions("modmanager");
@@ -66,16 +114,43 @@ public sealed class ModManagerMod : IMod
 		}
 	}
 
-	private IEnumerator WatchHotkey()
+	/// <summary>
+	/// Starts the hotkey loop. A plain MonoBehaviour rather than
+	/// <c>ModHelper.StartCoroutine</c>: the loader has not registered this mod yet while
+	/// <see cref="OnEnable"/> runs, so a mod-owned coroutine would be refused and the
+	/// hotkey would stay dead for the whole session.
+	/// </summary>
+	private void StartTicker()
 	{
-		while (running)
+		if (ticker != null)
 		{
-			yield return null;
-			KeyCode hotkey = ModManagerSettings.Hotkey;
-			if ((int)hotkey != 0 && !KeyBindHelper.IsCapturing && !StoreUIManager.IsTextFieldFocused() && MInput.GetKeyDown(hotkey))
+			return;
+		}
+		tickerHost = new GameObject("ModManager.Ticker");
+		UnityEngine.Object.DontDestroyOnLoad((UnityEngine.Object)(object)tickerHost);
+		ticker = tickerHost.AddComponent<ModManagerTicker>();
+		ticker.Running = true;
+		ticker.OnFirstUpdate = delegate
+		{
+			if (log != null)
 			{
-				ModManagerPanel.Toggle();
+				log.Log((object)"hotkey loop running");
 			}
+		};
+	}
+
+	private void StopTicker()
+	{
+		if (ticker != null)
+		{
+			ticker.Running = false;
+			ticker.OnFirstUpdate = null;
+			ticker = null;
+		}
+		if (tickerHost != null)
+		{
+			UnityEngine.Object.Destroy((UnityEngine.Object)(object)tickerHost);
+			tickerHost = null;
 		}
 	}
 }

@@ -972,6 +972,7 @@ internal sealed class UnifiedSettingsGui
 				alignment = (TextAnchor)3,
 				padding = new RectOffset((int)(7f * MainScale), (int)(7f * MainScale), 0, 0)
 			};
+			SmartGuiFont.Apply(_searchStyle);
 		}
 		_searchStyle.padding = new RectOffset((int)(7f * MainScale), (int)(7f * MainScale), 0, 0);
 		_searchStyle.fontSize = _child.fontSize;
@@ -2607,6 +2608,7 @@ internal sealed class UnifiedSettingsGui
 		for (int i = 0; i < array.Length; i++)
 		{
 			array[i].padding = new RectOffset(0, 0, 0, 0);
+			SmartGuiFont.Apply(array[i]);
 		}
 		_circle = new Texture2D(32, 32, (TextureFormat)4, false)
 		{

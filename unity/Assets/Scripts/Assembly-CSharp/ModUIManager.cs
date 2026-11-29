@@ -196,6 +196,11 @@ public class ModUIManager : MonoBehaviour
 			customUIBuilder.Last.SetFixedWidth(260f).SetInteractable(interactable: false);
 			customUIBuilder.AddButton(LocHelper.GetLocalizedUI("ui_mods_autosort"), ConfirmAutoSort, "autosort");
 			customUIBuilder.Last.SetFixedWidth(260f);
+			// The manager's own hotkey needs a keyboard and its debug entry needs a
+			// dev.txt marker the app bundle cannot hold, so this is its only way in on
+			// a touch device. Disabled until the mod itself reports it is running.
+			customUIBuilder.AddButton(ModManagerMod.Label(), OpenModManager, "mod_manager");
+			customUIBuilder.Last.SetFixedWidth(260f).SetInteractable(interactable: ModManagerMod.IsRunning);
 			customUIBuilder.AddFlexibleSpace();
 			customUIBuilder.End();
 			customUIBuilder.BeginRow(0f, TextAnchor.MiddleCenter);
@@ -1193,6 +1198,14 @@ public class ModUIManager : MonoBehaviour
 		}
 		ModLoader.ReorderMods(list);
 		RefreshNotes();
+	}
+
+	private void OpenModManager()
+	{
+		if (!ModManagerMod.TryToggle())
+		{
+			Debug.LogWarning("[ModUI] The Mod Manager mod is not enabled, so its window cannot open.");
+		}
 	}
 
 	private void ConfirmAutoSort()
